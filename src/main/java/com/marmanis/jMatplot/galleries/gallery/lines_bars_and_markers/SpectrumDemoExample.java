@@ -68,7 +68,35 @@ public class SpectrumDemoExample {
         double col0 = padX;
         double col1 = padX + cellW + padX;
 
-        Figure fig = new Figure();
+        Figure fig = new Figure() {
+            @Override
+            public void draw(com.marmanis.jMatplot.backend.Backend backend) {
+                double ws = getWspace();
+                double hs = getHspace();
+                java.util.List<Axes> axes = getAxes();
+                if (axes.size() == 5) {
+                    double padX = 0.07;
+                    double padY = 0.06;
+                    
+                    double cellW = (1.0 - 2.0 * padX) / (2.0 + ws);
+                    double cellH = (1.0 - 2.0 * padY) / (3.0 + 2.0 * hs);
+                    
+                    double col0 = padX;
+                    double col1 = padX + cellW + ws * cellW;
+                    
+                    double rowBottom2 = padY;
+                    double rowBottom1 = padY + cellH + hs * cellH;
+                    double rowBottom0 = padY + 2.0 * cellH + 2.0 * hs * cellH;
+                    
+                    axes.get(0).setPosition(new java.awt.geom.Rectangle2D.Double(col0, rowBottom0, 1.0 - 2.0 * padX, cellH));
+                    axes.get(1).setPosition(new java.awt.geom.Rectangle2D.Double(col0, rowBottom1, cellW, cellH));
+                    axes.get(2).setPosition(new java.awt.geom.Rectangle2D.Double(col1, rowBottom1, cellW, cellH));
+                    axes.get(3).setPosition(new java.awt.geom.Rectangle2D.Double(col0, rowBottom2, cellW, cellH));
+                    axes.get(4).setPosition(new java.awt.geom.Rectangle2D.Double(col1, rowBottom2, cellW, cellH));
+                }
+                super.draw(backend);
+            }
+        };
 
         Axes signal = fig.addAxes(col0, rowBottom0, 1.0 - 2 * padX, cellH);
         signal.plot(t, s).setColor(c0);

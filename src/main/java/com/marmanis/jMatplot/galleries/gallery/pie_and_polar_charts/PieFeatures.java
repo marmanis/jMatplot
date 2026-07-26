@@ -1,50 +1,29 @@
 package com.marmanis.jMatplot.galleries.gallery.pie_and_polar_charts;
 
-import com.marmanis.jMatplot.core.Axes;
-import com.marmanis.jMatplot.core.Figure;
-import com.marmanis.jMatplot.data.DataGenerator;
+import com.marmanis.jMatplot.core.*;
 import com.marmanis.jMatplot.galleries.GalleryExample;
 import com.marmanis.jMatplot.style.StyleSheet;
+import java.awt.Color;
 
-/**
- * Pie charts
- * <p>Basic pie chart.</p>
- * <p>Java equivalent of {@code galleries/gallery/pie_and_polar_charts/pie_features.py}</p>
- *
- * @see com.marmanis.jMatplot.core.Axes
- * @see <a href="https://matplotlib.org/stable/gallery/pie_and_polar_charts/pie_features.html">matplotlib: Pie charts</a>
- */
 public class PieFeatures implements GalleryExample {
-
-    /**
-     * Create and return the Figure for this example.
-     * @return the configured Figure ready to render
-     */
     @Override
     public Figure create() {
         StyleSheet.use(StyleSheet.MPL_GALLERY);
-
-        // Make data
-        double[] x = DataGenerator.linspace(0, 10, 50);
-        double[] y = DataGenerator.apply(x, v -> Math.sin(v));
-
-        // Plot
         Figure fig = new Figure();
         Axes ax = fig.addAxes();
-        ax.plot(x, y);
+
+        double[] sizes = {15, 30, 45, 10};
+        String[] labels = {"Frogs", "Hogs", "Dogs", "Logs"};
+        double[] explode = {0, 0.1, 0, 0};
+        Color[] colors = {
+            new Color(0xff, 0x99, 0x99),
+            new Color(0x66, 0xb3, 0xff),
+            new Color(0x99, 0xff, 0x99),
+            new Color(0xff, 0xcc, 0x99)
+        };
+
+        ax.pie(sizes, explode, labels, colors, "%1.1f%%", true, 90);
         ax.setTitle("Pie charts");
-        ax.setXLabel("x");
-        ax.setYLabel("y");
-
         return fig;
-    }
-
-    /**
-     * Stand-alone entry point.
-     * @param args command-line arguments (unused)
-     */
-    public static void main(String[] args) {
-        Figure fig = new PieFeatures().create();
-        System.out.println("Figure: " + fig.getTitle() + " (" + fig.getAxes().size() + " axes)");
     }
 }

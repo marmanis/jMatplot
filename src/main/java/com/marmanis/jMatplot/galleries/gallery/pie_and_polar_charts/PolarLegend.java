@@ -1,50 +1,37 @@
 package com.marmanis.jMatplot.galleries.gallery.pie_and_polar_charts;
 
-import com.marmanis.jMatplot.core.Axes;
-import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.*;
 import com.marmanis.jMatplot.data.DataGenerator;
 import com.marmanis.jMatplot.galleries.GalleryExample;
 import com.marmanis.jMatplot.style.StyleSheet;
 
-/**
- * Polar legend
- * <p>Legend in a polar plot.</p>
- * <p>Java equivalent of {@code galleries/gallery/pie_and_polar_charts/polar_legend.py}</p>
- *
- * @see com.marmanis.jMatplot.core.Axes
- * @see <a href="https://matplotlib.org/stable/gallery/pie_and_polar_charts/polar_legend.html">matplotlib: Polar legend</a>
- */
 public class PolarLegend implements GalleryExample {
 
-    /**
-     * Create and return the Figure for this example.
-     * @return the configured Figure ready to render
-     */
     @Override
     public Figure create() {
         StyleSheet.use(StyleSheet.MPL_GALLERY);
-
-        // Make data
-        double[] x = DataGenerator.linspace(0, 10, 50);
-        double[] y = DataGenerator.apply(x, v -> Math.sin(v));
-
-        // Plot
         Figure fig = new Figure();
-        Axes ax = fig.addAxes();
-        ax.plot(x, y);
-        ax.setTitle("Polar legend");
-        ax.setXLabel("x");
-        ax.setYLabel("y");
+        PolarAxes ax = fig.addPolarAxes();
 
+        int n = 100;
+        double[] theta = DataGenerator.linspace(0.0, 2.0 * Math.PI, n);
+        double[] r1 = new double[n];
+        double[] r2 = new double[n];
+        for (int i = 0; i < n; i++) {
+            r1[i] = 1.0 + Math.sin(theta[i]);
+            r2[i] = 1.0 + Math.cos(theta[i]);
+        }
+
+        Line2D line1 = ax.plot(theta, r1, "r-");
+        line1.setLabel("Cardioid (Sine)");
+
+        Line2D line2 = ax.plot(theta, r2, "b-");
+        line2.setLabel("Cardioid (Cosine)");
+
+        ax.setRMax(2.5);
+        ax.setRTicks(new double[]{0.5, 1.0, 1.5, 2.0, 2.5});
+        ax.legend();
+        ax.setTitle("Legend on a polar plot");
         return fig;
-    }
-
-    /**
-     * Stand-alone entry point.
-     * @param args command-line arguments (unused)
-     */
-    public static void main(String[] args) {
-        Figure fig = new PolarLegend().create();
-        System.out.println("Figure: " + fig.getTitle() + " (" + fig.getAxes().size() + " axes)");
     }
 }

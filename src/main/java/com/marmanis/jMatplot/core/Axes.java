@@ -53,12 +53,22 @@ public class Axes extends Artist {
      * with an automatically-computed grid position.
      */
     private boolean positionManual = false;
+    private boolean showSpines = true;
+    private boolean aspectEqual = false;
 
     private final List<Artist> artists = new ArrayList<>();
 
     // Data limits (expanded lazily as artists are added)
     private double xMin = Double.POSITIVE_INFINITY, xMax = Double.NEGATIVE_INFINITY;
     private double yMin = Double.POSITIVE_INFINITY, yMax = Double.NEGATIVE_INFINITY;
+    private double xMinPos = Double.POSITIVE_INFINITY;
+    private double yMinPos = Double.POSITIVE_INFINITY;
+
+    // Log scaling bases
+    private double logXBase = 10.0;
+    private double logYBase = 10.0;
+    private String logXNonpositive = "mask";
+    private String logYNonpositive = "mask";
 
     // Explicit overrides (set via setXLim / setYLim or ax.set())
     private Double xLimMin = null, xLimMax = null;
@@ -121,6 +131,92 @@ public class Axes extends Artist {
      */
     private boolean titleOnly = false;
 
+    // ── Font configurations ──────────────────────────────────────────────────
+    private String titleFontName = FONT_NAME;
+    private int titleFontSize = TITLE_SIZE;
+    private Color titleFontColor = LABEL_COLOR;
+
+    private String ticksFontName = FONT_NAME;
+    private int ticksFontSize = TICK_LABEL_SIZE;
+    private Color ticksFontColor = LABEL_COLOR;
+
+    private String labelFontName = FONT_NAME;
+    private int labelFontSize = AXIS_LABEL_SIZE;
+    private Color labelFontColor = LABEL_COLOR;
+
+    // ── Separate Axis Tick Configurations ────────────────────────────────────
+    private String xTicksFontName = FONT_NAME;
+    private int xTicksFontSize = TICK_LABEL_SIZE;
+    private Color xTicksFontColor = LABEL_COLOR;
+    private double xTicksPadding = 11.0;
+
+    private String yTicksFontName = FONT_NAME;
+    private int yTicksFontSize = TICK_LABEL_SIZE;
+    private Color yTicksFontColor = LABEL_COLOR;
+    private double yTicksPadding = 11.0;
+
+    private String zTicksFontName = FONT_NAME;
+    private int zTicksFontSize = TICK_LABEL_SIZE;
+    private Color zTicksFontColor = LABEL_COLOR;
+    private double zTicksPadding = 11.0;
+
+    // Legend Font Configurations
+    private String legendFontName = "SansSerif";
+    private int legendFontSize = 10;
+    private Color legendFontColor = Color.BLACK;
+
+    // ── Padding configurations (pixels/units) ────────────────────────────────
+    private double titlePadding = 6.0;
+    private double ticksPadding = 11.0;
+    private double labelPadding = 26.0;
+
+    protected double scaleFactor = 1.0;
+
+    protected boolean showGridX = true;
+    protected boolean showGridY = true;
+    protected boolean showGridZ = true;
+
+    protected boolean showMinorTicksX = false;
+    protected boolean showMinorTicksY = false;
+    protected boolean showMinorTicksZ = false;
+
+    protected boolean showMinorGridX = false;
+    protected boolean showMinorGridY = false;
+    protected boolean showMinorGridZ = false;
+
+    protected double majorTickWidthX = 1.0;
+    protected double minorTickWidthX = 1.0;
+    protected double majorGridWidthX = 0.6;
+    protected String majorGridStyleX = "Solid";
+    protected double minorGridWidthX = 0.4;
+    protected String minorGridStyleX = "Dashed";
+
+    protected double majorTickWidthY = 1.0;
+    protected double minorTickWidthY = 1.0;
+    protected double majorGridWidthY = 0.6;
+    protected String majorGridStyleY = "Solid";
+    protected double minorGridWidthY = 0.4;
+    protected String minorGridStyleY = "Dashed";
+
+    protected double majorTickWidthZ = 1.0;
+    protected double minorTickWidthZ = 1.0;
+    protected double majorGridWidthZ = 0.6;
+    protected String majorGridStyleZ = "Solid";
+    protected double minorGridWidthZ = 0.4;
+    protected String minorGridStyleZ = "Dashed";
+
+    protected boolean showMinorTicks = false;
+    protected boolean showMinorGrid = false;
+
+    protected double majorTickWidth = 1.0;
+    protected double minorTickWidth = 1.0;
+
+    protected double majorGridWidth = 0.6;
+    protected String majorGridStyle = "Solid";
+
+    protected double minorGridWidth = 0.4;
+    protected String minorGridStyle = "Dashed";
+
     // ── Construction ─────────────────────────────────────────────────────────
 
     /**
@@ -147,6 +243,77 @@ public class Axes extends Artist {
         addArtist(line);
         updateLimits(x, y);
         return line;
+    }
+
+    /**
+     * Plot with logarithmic scaling on the x axis.
+     * Equivalent to {@code ax.semilogx(x, y)} in matplotlib.
+     *
+     * @param x x data array
+     * @param y y data array
+     * @return the created {@link Line2D} artist
+     */
+    public Line2D semilogx(double[] x, double[] y) {
+        Line2D line = plot(x, y);
+        setLogScale(true, false);
+        return line;
+    }
+
+    /**
+     * Plot with logarithmic scaling on the y axis.
+     * Equivalent to {@code ax.semilogy(x, y)} in matplotlib.
+     *
+     * @param x x data array
+     * @param y y data array
+     * @return the created {@link Line2D} artist
+     */
+    public Line2D semilogy(double[] x, double[] y) {
+        Line2D line = plot(x, y);
+        setLogScale(false, true);
+        return line;
+    }
+
+    /**
+     * Plot with logarithmic scaling on both x and y axes.
+     * Equivalent to {@code ax.loglog(x, y)} in matplotlib.
+     *
+     * @param x x data array
+     * @param y y data array
+     * @return the created {@link Line2D} artist
+     */
+    public Line2D loglog(double[] x, double[] y) {
+        Line2D line = plot(x, y);
+        setLogScale(true, true);
+        return line;
+    }
+
+    /**
+     * Plot y versus x as lines and/or markers with attached errorbars.
+     *
+     * @param x       x data array
+     * @param y       y data array
+     * @param yerr    y error array (must be same length as x)
+     * @param fmt     marker format, e.g. "o"
+     * @param capsize width of errorbar caps in pixels
+     * @return the created {@link Errorbar} artist
+     */
+    public Errorbar errorbar(double[] x, double[] y, double[] yerr, String fmt, float capsize) {
+        Errorbar eb = new Errorbar(x, y, yerr);
+        eb.setFmt(fmt);
+        eb.setCapsize(capsize);
+        addArtist(eb);
+        updateLimits(x, y);
+        if (yerr != null) {
+            double[] yMinBounds = new double[y.length];
+            double[] yMaxBounds = new double[y.length];
+            for (int i = 0; i < y.length; i++) {
+                yMinBounds[i] = y[i] - yerr[i];
+                yMaxBounds[i] = y[i] + yerr[i];
+            }
+            updateLimits(x, yMinBounds);
+            updateLimits(x, yMaxBounds);
+        }
+        return eb;
     }
 
     /**
@@ -189,6 +356,64 @@ public class Axes extends Artist {
         addArtist(scatter);
         updateLimits(x, y);
         return scatter;
+    }
+
+    public void setShowSpines(boolean show) { this.showSpines = show; }
+    public boolean isShowSpines() { return showSpines; }
+
+    public void setAspectEqual(boolean aspectEqual) { this.aspectEqual = aspectEqual; }
+    public boolean isAspectEqual() { return aspectEqual; }
+    public void setAspect(String aspect) {
+        if ("equal".equalsIgnoreCase(aspect)) setAspectEqual(true);
+        else if ("auto".equalsIgnoreCase(aspect)) setAspectEqual(false);
+    }
+
+    public void axis(String arg) {
+        if ("off".equalsIgnoreCase(arg)) {
+            setShowSpines(false);
+            setXTickMarksVisible(false);
+            setXTickLabelsVisible(false);
+            setYTickMarksVisible(false);
+            setYTickLabelsVisible(false);
+        } else if ("on".equalsIgnoreCase(arg)) {
+            setShowSpines(true);
+            setXTickMarksVisible(true);
+            setXTickLabelsVisible(true);
+            setYTickMarksVisible(true);
+            setYTickLabelsVisible(true);
+        }
+    }
+
+    /**
+     * Create a basic pie chart.
+     */
+    public Pie pie(double[] x) {
+        Pie pie = new Pie(x);
+        addArtist(pie);
+        setXLim(-1.3, 1.3);
+        setYLim(-1.3, 1.3);
+        setAspectEqual(true);
+        axis("off");
+        return pie;
+    }
+
+    /**
+     * Create a configured pie chart.
+     */
+    public Pie pie(double[] x, double[] explode, String[] labels, Color[] colors, String autopct, boolean shadow, double startAngle) {
+        Pie pie = new Pie(x);
+        if (explode != null) pie.setExplode(explode);
+        if (labels != null) pie.setLabels(labels);
+        if (colors != null) pie.setColors(colors);
+        if (autopct != null) pie.setAutopct(autopct);
+        pie.setShadow(shadow);
+        pie.setStartAngle(startAngle);
+        addArtist(pie);
+        setXLim(-1.3, 1.3);
+        setYLim(-1.3, 1.3);
+        setAspectEqual(true);
+        axis("off");
+        return pie;
     }
 
     /**
@@ -320,11 +545,55 @@ public class Axes extends Artist {
         return bar;
     }
 
+    /**
+     * Make a horizontal bar plot with numeric y positions and left offsets.
+     *
+     * @param y      y positions
+     * @param values bar widths
+     * @param height bar height
+     * @param left   left offsets for stacking
+     * @return the created {@link BarH} artist
+     */
+    public BarH barh(double[] y, double[] values, double height, double[] left) {
+        BarH bar = new BarH(y, values);
+        bar.setHeight(height);
+        bar.setLeft(left);
+        addArtist(bar);
+        double hh = height / 2.0;
+        updateLimits(new double[]{0}, new double[]{y[0] - hh, y[y.length - 1] + hh});
+        
+        // Include bar outer edges and the stacking baseline
+        double[] rights = new double[values.length];
+        double xBase = 0;
+        for (int i = 0; i < values.length; i++) {
+            double l = (left != null) ? left[i] : 0;
+            rights[i] = l + values[i];
+            xBase = Math.min(xBase, l);
+        }
+        updateLimits(new double[]{xBase}, new double[]{0});
+        updateLimits(rights, new double[]{0});
+        return bar;
+    }
+
     /** Place a legend on the Axes. */
     public Legend legend() {
         Legend legend = new Legend(this, artists);
         addArtist(legend);
         return legend;
+    }
+
+    public Legend legend(String loc) {
+        Legend legend = new Legend(this, artists);
+        legend.setLocation(loc);
+        addArtist(legend);
+        return legend;
+    }
+
+    public Legend getLegend() {
+        for (Artist a : artists) {
+            if (a instanceof Legend) return (Legend) a;
+        }
+        return null;
     }
 
     /**
@@ -761,13 +1030,33 @@ public class Axes extends Artist {
     // ── Limit helpers ────────────────────────────────────────────────────────
 
     private void updateLimits(double[] x, double[] y) {
-        for (double v : x) { xMin = Math.min(xMin, v); xMax = Math.max(xMax, v); }
-        for (double v : y) { yMin = Math.min(yMin, v); yMax = Math.max(yMax, v); }
+        for (double v : x) {
+            xMin = Math.min(xMin, v);
+            xMax = Math.max(xMax, v);
+            if (v > 0) xMinPos = Math.min(xMinPos, v);
+        }
+        for (double v : y) {
+            yMin = Math.min(yMin, v);
+            yMax = Math.max(yMax, v);
+            if (v > 0) yMinPos = Math.min(yMinPos, v);
+        }
     }
 
     private void updateLimits(double[][] X, double[][] Y) {
-        for (double[] row : X) for (double v : row) { xMin = Math.min(xMin, v); xMax = Math.max(xMax, v); }
-        for (double[] row : Y) for (double v : row) { yMin = Math.min(yMin, v); yMax = Math.max(yMax, v); }
+        for (double[] row : X) {
+            for (double v : row) {
+                xMin = Math.min(xMin, v);
+                xMax = Math.max(xMax, v);
+                if (v > 0) xMinPos = Math.min(xMinPos, v);
+            }
+        }
+        for (double[] row : Y) {
+            for (double v : row) {
+                yMin = Math.min(yMin, v);
+                yMax = Math.max(yMax, v);
+                if (v > 0) yMinPos = Math.min(yMinPos, v);
+            }
+        }
     }
 
     /**
@@ -778,34 +1067,94 @@ public class Axes extends Artist {
      * stays strictly positive, which is required for the log transform.
      */
     private double effectiveXMin() {
-        if (xLimMin != null) return xLimMin;
-        if (logX && xMin > 0) return xMin * 0.9;
-        double range = (xMax == xMin) ? 1.0 : (xMax - xMin);
-        return xMin - 0.05 * range;
+        double currentMin = logX ? (xMinPos != Double.POSITIVE_INFINITY ? xMinPos : 0.1) : xMin;
+        double currentMax = logX ? (xMax > 0 ? xMax : 1.0) : xMax;
+        double rawMin = (xLimMin != null) ? xLimMin : (logX && currentMin > 0 ? currentMin * 0.9 : currentMin - 0.05 * ((currentMax == currentMin) ? 1.0 : (currentMax - currentMin)));
+        double rawMax = (xLimMax != null) ? xLimMax : (logX && currentMax > 0 ? currentMax * 1.1 : currentMax + 0.05 * ((currentMax == currentMin) ? 1.0 : (currentMax - currentMin)));
+        if (scaleFactor == 1.0) return rawMin;
+        if (logX && rawMin > 0 && rawMax > 0) {
+            double logMin = Math.log(rawMin);
+            double logMax = Math.log(rawMax);
+            double center = (logMin + logMax) / 2.0;
+            double halfRange = (logMax - logMin) / 2.0;
+            return Math.exp(center - halfRange / scaleFactor);
+        }
+        double center = (rawMin + rawMax) / 2.0;
+        double halfRange = (rawMax - rawMin) / 2.0;
+        return center - halfRange / scaleFactor;
     }
 
     /** Effective xMax with symmetric padding. */
     private double effectiveXMax() {
-        if (xLimMax != null) return xLimMax;
-        if (logX && xMax > 0) return xMax * 1.1;
-        double range = (xMax == xMin) ? 1.0 : (xMax - xMin);
-        return xMax + 0.05 * range;
+        double currentMin = logX ? (xMinPos != Double.POSITIVE_INFINITY ? xMinPos : 0.1) : xMin;
+        double currentMax = logX ? (xMax > 0 ? xMax : 1.0) : xMax;
+        double rawMin = (xLimMin != null) ? xLimMin : (logX && currentMin > 0 ? currentMin * 0.9 : currentMin - 0.05 * ((currentMax == currentMin) ? 1.0 : (currentMax - currentMin)));
+        double rawMax = (xLimMax != null) ? xLimMax : (logX && currentMax > 0 ? currentMax * 1.1 : currentMax + 0.05 * ((currentMax == currentMin) ? 1.0 : (currentMax - currentMin)));
+        if (scaleFactor == 1.0) return rawMax;
+        if (logX && rawMin > 0 && rawMax > 0) {
+            double logMin = Math.log(rawMin);
+            double logMax = Math.log(rawMax);
+            double center = (logMin + logMax) / 2.0;
+            double halfRange = (logMax - logMin) / 2.0;
+            return Math.exp(center + halfRange / scaleFactor);
+        }
+        double center = (rawMin + rawMax) / 2.0;
+        double halfRange = (rawMax - rawMin) / 2.0;
+        return center + halfRange / scaleFactor;
     }
 
     /** Effective yMin with axis-type-appropriate padding. */
     private double effectiveYMin() {
-        if (yLimMin != null) return yLimMin;
-        if (logY && yMin > 0) return yMin * 0.9;
-        double range = (yMax == yMin) ? 1.0 : (yMax - yMin);
-        return yMin - 0.05 * range;
+        double currentMin = logY ? (yMinPos != Double.POSITIVE_INFINITY ? yMinPos : 0.1) : yMin;
+        double currentMax = logY ? (yMax > 0 ? yMax : 1.0) : yMax;
+        double rawMin = (yLimMin != null) ? yLimMin : (logY && currentMin > 0 ? currentMin * 0.9 : currentMin - 0.05 * ((currentMax == currentMin) ? 1.0 : (currentMax - currentMin)));
+        double rawMax = (yLimMax != null) ? yLimMax : (logY && currentMax > 0 ? currentMax * 1.1 : currentMax + 0.05 * ((currentMax == currentMin) ? 1.0 : (currentMax - currentMin)));
+        if (scaleFactor == 1.0) return rawMin;
+        if (logY && rawMin > 0 && rawMax > 0) {
+            double logMin = Math.log(rawMin);
+            double logMax = Math.log(rawMax);
+            double center = (logMin + logMax) / 2.0;
+            double halfRange = (logMax - logMin) / 2.0;
+            return Math.exp(center - halfRange / scaleFactor);
+        }
+        double center = (rawMin + rawMax) / 2.0;
+        double halfRange = (rawMax - rawMin) / 2.0;
+        return center - halfRange / scaleFactor;
     }
 
     /** Effective yMax with axis-type-appropriate padding. */
     private double effectiveYMax() {
-        if (yLimMax != null) return yLimMax;
-        if (logY && yMax > 0) return yMax * 1.1;
-        double range = (yMax == yMin) ? 1.0 : (yMax - yMin);
-        return yMax + 0.05 * range;
+        double currentMin = logY ? (yMinPos != Double.POSITIVE_INFINITY ? yMinPos : 0.1) : yMin;
+        double currentMax = logY ? (yMax > 0 ? yMax : 1.0) : yMax;
+        double rawMin = (yLimMin != null) ? yLimMin : (logY && currentMin > 0 ? currentMin * 0.9 : currentMin - 0.05 * ((currentMax == currentMin) ? 1.0 : (currentMax - currentMin)));
+        double rawMax = (yLimMax != null) ? yLimMax : (logY && currentMax > 0 ? currentMax * 1.1 : currentMax + 0.05 * ((currentMax == currentMin) ? 1.0 : (currentMax - currentMin)));
+        if (scaleFactor == 1.0) return rawMax;
+        if (logY && rawMin > 0 && rawMax > 0) {
+            double logMin = Math.log(rawMin);
+            double logMax = Math.log(rawMax);
+            double center = (logMin + logMax) / 2.0;
+            double halfRange = (logMax - logMin) / 2.0;
+            return Math.exp(center + halfRange / scaleFactor);
+        }
+        double center = (rawMin + rawMax) / 2.0;
+        double halfRange = (rawMax - rawMin) / 2.0;
+        return center + halfRange / scaleFactor;
+    }
+
+    public double getUnscaledXMin() {
+        return (xLimMin != null) ? xLimMin : (logX && xMin > 0 ? xMin * 0.9 : xMin - 0.05 * ((xMax == xMin) ? 1.0 : (xMax - xMin)));
+    }
+
+    public double getUnscaledXMax() {
+        return (xLimMax != null) ? xLimMax : (logX && xMax > 0 ? xMax * 1.1 : xMax + 0.05 * ((xMax == xMin) ? 1.0 : (xMax - xMin)));
+    }
+
+    public double getUnscaledYMin() {
+        return (yLimMin != null) ? yLimMin : (logY && yMin > 0 ? yMin * 0.9 : yMin - 0.05 * ((yMax == yMin) ? 1.0 : (yMax - yMin)));
+    }
+
+    public double getUnscaledYMax() {
+        return (yLimMax != null) ? yLimMax : (logY && yMax > 0 ? yMax * 1.1 : yMax + 0.05 * ((yMax == yMin) ? 1.0 : (yMax - yMin)));
     }
 
     // ── Rendering ────────────────────────────────────────────────────────────
@@ -834,8 +1183,9 @@ public class Axes extends Artist {
         // heading — no spines, ticks, or data artists.  It exists so that combined
         // figures (e.g. the markevery demo) can label each section group visually.
         if (titleOnly) {
-            backend.setViewport(position.getX(), position.getY(),
-                                position.getWidth(), position.getHeight());
+            java.awt.geom.Rectangle2D pos = getPosition();
+            backend.setViewport(pos.getX(), pos.getY(),
+                                pos.getWidth(), pos.getHeight());
             // Neutral limits: entire unit-square maps to the strip viewport.
             backend.setLimits(0, 1, 0, 1);
             // Reset log flags so the drawRectangle call uses linear coords (0..1).
@@ -855,8 +1205,8 @@ public class Axes extends Artist {
                 double syCenter = (sy0 + sy1) / 2.0;
                 double titleX = sxCenter - title.length() * 4.5;
                 backend.drawScreenText(title, titleX, syCenter + 5,
-                                       new Color(0x1a, 0x1a, 0x70),
-                                       FONT_NAME, TITLE_SIZE + 2);
+                                       titleFontColor,
+                                       titleFontName, titleFontSize + 2);
             }
             return;
         }
@@ -876,10 +1226,34 @@ public class Axes extends Artist {
         // Tell the backend our normalised viewport, data limits, and scale type.
         // setLogScales must be called after setLimits so the backend has the
         // correct xMin/xMax/yMin/yMax before any transform calls.
-        backend.setViewport(position.getX(), position.getY(),
-                            position.getWidth(), position.getHeight());
+        java.awt.geom.Rectangle2D pos = getPosition();
+        backend.setViewport(pos.getX(), pos.getY(),
+                            pos.getWidth(), pos.getHeight());
+
+        if (aspectEqual) {
+            double vw = backend.getVw();
+            double vh = backend.getVh();
+            if (vw > 0 && vh > 0) {
+                double dx = exMax - exMin;
+                double dy = eyMax - eyMin;
+                double targetRatio = vw / vh;
+                double currentRatio = dx / dy;
+                if (currentRatio < targetRatio) {
+                    double newDx = dy * targetRatio;
+                    double cx = (exMin + exMax) / 2.0;
+                    exMin = cx - newDx / 2.0;
+                    exMax = cx + newDx / 2.0;
+                } else if (currentRatio > targetRatio) {
+                    double newDy = dx / targetRatio;
+                    double cy = (eyMin + eyMax) / 2.0;
+                    eyMin = cy - newDy / 2.0;
+                    eyMax = cy + newDy / 2.0;
+                }
+            }
+        }
+
         backend.setLimits(exMin, exMax, eyMin, eyMax);
-        backend.setLogScales(logX, logY);
+        backend.setLogScales(logX, logY, logXNonpositive, logYNonpositive);
 
         // ── 1. Background ────────────────────────────────────────────────────
         backend.drawRectangle(
@@ -889,18 +1263,44 @@ public class Axes extends Artist {
         // ── 2. Grid lines ────────────────────────────────────────────────────
         // Use log-spaced ticks on logarithmic axes (matching matplotlib's LogLocator).
         double[] xTicks = (customXTickPositions != null) ? customXTickPositions
-                        : logX ? niceLogTicks(exMin, exMax) : niceTicks(exMin, exMax, MAX_TICKS);
-        double[] yTicks = logY ? niceLogTicks(eyMin, eyMax) : niceTicks(eyMin, eyMax, MAX_TICKS);
+                        : logX ? niceLogTicks(exMin, exMax, logXBase) : niceTicks(exMin, exMax, MAX_TICKS);
+        double[] yTicks = (customYTickPositions != null) ? customYTickPositions
+                        : logY ? niceLogTicks(eyMin, eyMax, logYBase) : niceTicks(eyMin, eyMax, MAX_TICKS);
 
-        if (showGrid) {
+        // Draw X Axis Major/Minor Grid lines (constant X ticks, vertical lines)
+        if (showGridX) {
+            float[] dash = getDashPattern(majorGridStyleX);
             for (double xt : xTicks) {
                 if (xt < exMin || xt > exMax) continue;
-                backend.drawLine(xt, eyMin, xt, eyMax, GRID_COLOR, 0.6f, null,
+                backend.drawLine(xt, eyMin, xt, eyMax, GRID_COLOR, (float) majorGridWidthX, dash,
                                  java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
             }
+        }
+        if (showMinorGridX) {
+            float[] dash = getDashPattern(minorGridStyleX);
+            double[] xMinorTicks = generateMinorTicks(xTicks, exMin, exMax, logX, logXBase);
+            for (double xt : xMinorTicks) {
+                if (xt < exMin || xt > exMax) continue;
+                backend.drawLine(xt, eyMin, xt, eyMax, GRID_COLOR, (float) minorGridWidthX, dash,
+                                 java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
+            }
+        }
+
+        // Draw Y Axis Major/Minor Grid lines (constant Y ticks, horizontal lines)
+        if (showGridY) {
+            float[] dash = getDashPattern(majorGridStyleY);
             for (double yt : yTicks) {
                 if (yt < eyMin || yt > eyMax) continue;
-                backend.drawLine(exMin, yt, exMax, yt, GRID_COLOR, 0.6f, null,
+                backend.drawLine(exMin, yt, exMax, yt, GRID_COLOR, (float) majorGridWidthY, dash,
+                                 java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
+            }
+        }
+        if (showMinorGridY) {
+            float[] dash = getDashPattern(minorGridStyleY);
+            double[] yMinorTicks = generateMinorTicks(yTicks, eyMin, eyMax, logY, logYBase);
+            for (double yt : yMinorTicks) {
+                if (yt < eyMin || yt > eyMax) continue;
+                backend.drawLine(exMin, yt, exMax, yt, GRID_COLOR, (float) minorGridWidthY, dash,
                                  java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
             }
         }
@@ -919,18 +1319,20 @@ public class Axes extends Artist {
         backend.setDataClip(false);
 
         // ── 4. Spines ────────────────────────────────────────────────────────
-        // bottom
-        backend.drawLine(exMin, eyMin, exMax, eyMin, SPINE_COLOR, SPINE_WIDTH, null,
-                         java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
-        // top
-        backend.drawLine(exMin, eyMax, exMax, eyMax, SPINE_COLOR, SPINE_WIDTH, null,
-                         java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
-        // left
-        backend.drawLine(exMin, eyMin, exMin, eyMax, SPINE_COLOR, SPINE_WIDTH, null,
-                         java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
-        // right
-        backend.drawLine(exMax, eyMin, exMax, eyMax, SPINE_COLOR, SPINE_WIDTH, null,
-                         java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
+        if (showSpines) {
+            // bottom
+            backend.drawLine(exMin, eyMin, exMax, eyMin, SPINE_COLOR, SPINE_WIDTH, null,
+                             java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
+            // top
+            backend.drawLine(exMin, eyMax, exMax, eyMax, SPINE_COLOR, SPINE_WIDTH, null,
+                             java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
+            // left
+            backend.drawLine(exMin, eyMin, exMin, eyMax, SPINE_COLOR, SPINE_WIDTH, null,
+                             java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
+            // right
+            backend.drawLine(exMax, eyMin, exMax, eyMax, SPINE_COLOR, SPINE_WIDTH, null,
+                             java.awt.BasicStroke.JOIN_MITER, java.awt.BasicStroke.CAP_BUTT);
+        }
 
         // ── 5. Ticks and tick labels ─────────────────────────────────────────
         // Use absolute screen coords via transformX/Y, then pass to drawScreenLine/Text
@@ -948,21 +1350,31 @@ public class Axes extends Artist {
             if (xt < exMin || xt > exMax) continue;
             double sx = backend.transformX(xt);
             if (showXTickMarks) {
-                backend.drawScreenLine(sx, syMin, sx, syMin + TICK_LENGTH, TICK_COLOR, 1.0f);
+                backend.drawScreenLine(sx, syMin, sx, syMin + TICK_LENGTH, TICK_COLOR, (float) majorTickWidthX);
             }
             if (showXTickLabels) {
                 String raw = (customXTickLabels != null && ti < customXTickLabels.length)
                              ? customXTickLabels[ti] : formatTick(xt);
                 // Support multiline labels (split on \n); strip basic LaTeX delimiters.
                 String[] lines = raw.split("\n", -1);
-                double lineY = syMin + TICK_LENGTH + 11;
+                double lineY = syMin + TICK_LENGTH + xTicksPadding;
                 for (String line : lines) {
                     String rendered = renderTickLabel(line);
                     double labelX = sx - rendered.length() * 3.0; // crude centring
                     backend.drawScreenText(rendered, labelX, lineY,
-                                           LABEL_COLOR, FONT_NAME, TICK_LABEL_SIZE);
-                    lineY += TICK_LABEL_SIZE + 2; // advance one line height
+                                           xTicksFontColor, xTicksFontName, xTicksFontSize);
+                    lineY += xTicksFontSize + 2; // advance one line height
                 }
+            }
+        }
+
+        // X minor ticks
+        if (showMinorTicksX && showXTickMarks) {
+            double[] xMinorTicks = generateMinorTicks(xTicks, exMin, exMax, logX, logXBase);
+            for (double xt : xMinorTicks) {
+                if (xt < exMin || xt > exMax) continue;
+                double sx = backend.transformX(xt);
+                backend.drawScreenLine(sx, syMin, sx, syMin + TICK_LENGTH * 0.6, TICK_COLOR, (float) minorTickWidthX);
             }
         }
 
@@ -973,14 +1385,24 @@ public class Axes extends Artist {
             if (yt < eyMin || yt > eyMax) continue;
             double sy = backend.transformY(yt);
             if (showYTickMarks) {
-                backend.drawScreenLine(sxMin - TICK_LENGTH, sy, sxMin, sy, TICK_COLOR, 1.0f);
+                backend.drawScreenLine(sxMin - TICK_LENGTH, sy, sxMin, sy, TICK_COLOR, (float) majorTickWidthY);
             }
             // Pick the label: custom string when available, otherwise numeric
             if (showYTickLabels) {
                 String label = (customYTickLabels != null && ti < customYTickLabels.length)
                                ? customYTickLabels[ti] : formatTick(yt);
-                double labelX = sxMin - TICK_LENGTH - label.length() * 6.0 - 2;
-                backend.drawScreenText(label, labelX, sy + 4, LABEL_COLOR, FONT_NAME, TICK_LABEL_SIZE);
+                double labelX = sxMin - TICK_LENGTH - label.length() * 6.0 - (yTicksPadding - 9.0);
+                backend.drawScreenText(label, labelX, sy + 4, yTicksFontColor, yTicksFontName, yTicksFontSize);
+            }
+        }
+
+        // Y minor ticks
+        if (showMinorTicksY && showYTickMarks) {
+            double[] yMinorTicks = generateMinorTicks(yTicks, eyMin, eyMax, logY, logYBase);
+            for (double yt : yMinorTicks) {
+                if (yt < eyMin || yt > eyMax) continue;
+                double sy = backend.transformY(yt);
+                backend.drawScreenLine(sxMin - TICK_LENGTH * 0.6, sy, sxMin, sy, TICK_COLOR, (float) minorTickWidthY);
             }
         }
 
@@ -990,8 +1412,8 @@ public class Axes extends Artist {
 
         if (!xlabel.isEmpty()) {
             double labelX = centerSX - xlabel.length() * 3.5;
-            backend.drawScreenText(xlabel, labelX, syMin + TICK_LENGTH + 26,
-                                   LABEL_COLOR, FONT_NAME, AXIS_LABEL_SIZE);
+            backend.drawScreenText(xlabel, labelX, syMin + TICK_LENGTH + labelPadding,
+                                   labelFontColor, labelFontName, labelFontSize);
         }
 
         if (!ylabel.isEmpty()) {
@@ -999,15 +1421,16 @@ public class Axes extends Artist {
             // Position the centre of the rotated text to the left of the tick-label column.
             // TICK_LENGTH (5 px) + approx tick-label column width (40 px) + gap (4 px) + half
             // font-height (~6 px) gives a comfortable clearance from the spine for any label length.
-            double labelX = sxMin - TICK_LENGTH - 50;
+            double labelX = sxMin - TICK_LENGTH - labelPadding - 24.0;
             backend.drawRotatedScreenText(ylabel, labelX, centerSY,
-                                          -90.0, LABEL_COLOR, FONT_NAME, AXIS_LABEL_SIZE);
+                                          -90.0, labelFontColor, labelFontName, labelFontSize);
         }
 
         if (!title.isEmpty()) {
-            double titleX = centerSX - title.length() * 3.5;
-            backend.drawScreenText(title, titleX, syMax - 6,
-                                   LABEL_COLOR, FONT_NAME, TITLE_SIZE);
+            double textW = backend.measureTextWidth(title, titleFontName, titleFontSize);
+            double titleX = ((sxMin + sxMax) / 2.0) - textW / 2.0;
+            backend.drawScreenText(title, titleX, syMax - titlePadding,
+                                   titleFontColor, titleFontName, titleFontSize);
         }
     }
 
@@ -1058,21 +1481,29 @@ public class Axes extends Artist {
      * @return sorted array of tick positions
      */
     static double[] niceLogTicks(double lo, double hi) {
+        return niceLogTicks(lo, hi, 10.0);
+    }
+
+    static double[] niceLogTicks(double lo, double hi, double base) {
         if (lo <= 0 || hi <= 0 || hi <= lo) return niceTicks(lo, hi, MAX_TICKS);
         List<Double> ticks = new ArrayList<>();
-        int startExp = (int) Math.floor(Math.log10(lo));
-        int endExp   = (int) Math.ceil (Math.log10(hi));
+        double logBase = Math.log(base);
+        int startExp = (int) Math.floor(Math.log(lo) / logBase);
+        int endExp   = (int) Math.ceil (Math.log(hi) / logBase);
+        
+        double[] subs = (base == 2.0) ? new double[]{1.0} 
+                      : (base == 10.0) ? new double[]{1.0, 2.0, 5.0}
+                      : new double[]{1.0}; // default
+                      
         for (int e = startExp; e <= endExp; e++) {
-            for (double m : new double[]{1.0, 2.0, 5.0}) {
-                double t = m * Math.pow(10, e);
-                // Small tolerance to include boundary values that are exact powers
+            for (double m : subs) {
+                double t = m * Math.pow(base, e);
                 if (t >= lo * 0.999 && t <= hi * 1.001) {
                     ticks.add(t);
                 }
             }
         }
         if (ticks.isEmpty()) return niceTicks(lo, hi, MAX_TICKS);
-        // Deduplicate and sort (the generation order is already sorted, but be safe)
         double[] arr = new double[ticks.size()];
         for (int i = 0; i < arr.length; i++) arr[i] = ticks.get(i);
         return arr;
@@ -1129,10 +1560,10 @@ public class Axes extends Artist {
     public String getTitle()  { return title;  }
 
     /** Explicitly set x-axis limits. */
-    public void setXLim(double min, double max) { this.xLimMin = min; this.xLimMax = max; }
+    public void setXLim(double min, double max) { this.xLimMin = min; this.xLimMax = max; this.scaleFactor = 1.0; }
 
     /** Explicitly set y-axis limits. */
-    public void setYLim(double min, double max) { this.yLimMin = min; this.yLimMax = max; }
+    public void setYLim(double min, double max) { this.yLimMin = min; this.yLimMax = max; this.scaleFactor = 1.0; }
 
     /**
      * Override the auto-generated X-tick positions and labels.
@@ -1147,7 +1578,52 @@ public class Axes extends Artist {
         this.customXTickLabels    = labels;
     }
 
-    public java.awt.geom.Rectangle2D getPosition() { return position; }
+    private double viewportScale = 1.0;
+
+    public double getViewportScale() {
+        return viewportScale;
+    }
+
+    public void setViewportScale(double s) {
+        this.viewportScale = Math.max(0.1, Math.min(10.0, s));
+    }
+
+    public java.awt.geom.Rectangle2D getPosition() {
+        if (viewportScale == 1.0) return position;
+        double cx = position.getCenterX();
+        double cy = position.getCenterY();
+        double w = position.getWidth() * viewportScale;
+        double h = position.getHeight() * viewportScale;
+        return new java.awt.geom.Rectangle2D.Double(cx - w / 2.0, cy - h / 2.0, w, h);
+    }
+
+    public void pan(double dx, double dy, double vw, double vh) {
+        double currentXMin = effectiveXMin();
+        double currentXMax = effectiveXMax();
+        double currentYMin = effectiveYMin();
+        double currentYMax = effectiveYMax();
+
+        if (logX && currentXMin > 0 && currentXMax > 0) {
+            double logMin = Math.log(currentXMin);
+            double logMax = Math.log(currentXMax);
+            double logDelta = -dx * (logMax - logMin) / vw;
+            setXLim(Math.exp(logMin + logDelta), Math.exp(logMax + logDelta));
+        } else {
+            double delta = -dx * (currentXMax - currentXMin) / vw;
+            setXLim(currentXMin + delta, currentXMax + delta);
+        }
+
+        if (logY && currentYMin > 0 && currentYMax > 0) {
+            double logMin = Math.log(currentYMin);
+            double logMax = Math.log(currentYMax);
+            double logDelta = dy * (logMax - logMin) / vh;
+            setYLim(Math.exp(logMin + logDelta), Math.exp(logMax + logDelta));
+        } else {
+            double delta = dy * (currentYMax - currentYMin) / vh;
+            setYLim(currentYMin + delta, currentYMax + delta);
+        }
+        this.scaleFactor = 1.0;
+    }
 
     /**
      * Set the normalised position of this Axes and mark it as manually positioned.
@@ -1191,6 +1667,11 @@ public class Axes extends Artist {
      */
     public void setYTickLabels(double[] positions, String[] labels) {
         this.customYTickPositions = positions;
+        this.customYTickLabels    = labels;
+    }
+
+    public void setYTicks(double[] ticks, String[] labels) {
+        this.customYTickPositions = ticks;
         this.customYTickLabels    = labels;
     }
 
@@ -1252,6 +1733,102 @@ public class Axes extends Artist {
         this.logY = logY;
     }
 
+    public void setLogScale(boolean logX, boolean logY, double base) {
+        this.logX = logX;
+        this.logY = logY;
+        this.logXBase = base;
+        this.logYBase = base;
+    }
+
+    public void setLogScale(boolean logX, boolean logY, double baseX, double baseY) {
+        this.logX = logX;
+        this.logY = logY;
+        this.logXBase = baseX;
+        this.logYBase = baseY;
+    }
+
+    public void setXScale(String scale) {
+        if ("log".equalsIgnoreCase(scale)) {
+            this.logX = true;
+        } else {
+            this.logX = false;
+        }
+    }
+
+    public void setXScale(String scale, double base) {
+        if ("log".equalsIgnoreCase(scale)) {
+            this.logX = true;
+            this.logXBase = base;
+        } else {
+            this.logX = false;
+        }
+    }
+
+    public void setYScale(String scale) {
+        if ("log".equalsIgnoreCase(scale)) {
+            this.logY = true;
+        } else {
+            this.logY = false;
+        }
+    }
+
+    public void setYScale(String scale, double base) {
+        if ("log".equalsIgnoreCase(scale)) {
+            this.logY = true;
+            this.logYBase = base;
+        } else {
+            this.logY = false;
+        }
+    }
+
+    public double getLogXBase() { return logXBase; }
+    public void setLogXBase(double base) { this.logXBase = base; }
+    public double getLogYBase() { return logYBase; }
+    public void setLogYBase(double base) { this.logYBase = base; }
+
+    public void setXScale(String scale, String nonpositive) {
+        if ("log".equalsIgnoreCase(scale)) {
+            this.logX = true;
+            this.logXNonpositive = nonpositive;
+        } else {
+            this.logX = false;
+        }
+    }
+
+    public void setYScale(String scale, String nonpositive) {
+        if ("log".equalsIgnoreCase(scale)) {
+            this.logY = true;
+            this.logYNonpositive = nonpositive;
+        } else {
+            this.logY = false;
+        }
+    }
+
+    public void setXScale(String scale, double base, String nonpositive) {
+        if ("log".equalsIgnoreCase(scale)) {
+            this.logX = true;
+            this.logXBase = base;
+            this.logXNonpositive = nonpositive;
+        } else {
+            this.logX = false;
+        }
+    }
+
+    public void setYScale(String scale, double base, String nonpositive) {
+        if ("log".equalsIgnoreCase(scale)) {
+            this.logY = true;
+            this.logYBase = base;
+            this.logYNonpositive = nonpositive;
+        } else {
+            this.logY = false;
+        }
+    }
+
+    public String getLogXNonpositive() { return logXNonpositive; }
+    public void setLogXNonpositive(String val) { this.logXNonpositive = val; }
+    public String getLogYNonpositive() { return logYNonpositive; }
+    public void setLogYNonpositive(String val) { this.logYNonpositive = val; }
+
     // ── Title-only mode accessor ─────────────────────────────────────────────
 
     /**
@@ -1269,4 +1846,249 @@ public class Axes extends Artist {
     }
 
     public List<Artist> getArtists() { return new ArrayList<>(artists); }
+
+    public String getTitleFontName() { return titleFontName; }
+    public void setTitleFontName(String val) { this.titleFontName = val; }
+
+    public String getLegendFontName() { return legendFontName; }
+    public void setLegendFontName(String val) { this.legendFontName = val; }
+    public int getLegendFontSize() { return legendFontSize; }
+    public void setLegendFontSize(int val) { this.legendFontSize = val; }
+    public Color getLegendFontColor() { return legendFontColor; }
+    public void setLegendFontColor(Color val) { this.legendFontColor = val; }
+    public int getTitleFontSize() { return titleFontSize; }
+    public void setTitleFontSize(int val) { this.titleFontSize = val; }
+    public Color getTitleFontColor() { return titleFontColor; }
+    public void setTitleFontColor(Color val) { this.titleFontColor = val; }
+
+    public String getTicksFontName() { return ticksFontName; }
+    public void setTicksFontName(String val) { this.ticksFontName = val; }
+    public int getTicksFontSize() { return ticksFontSize; }
+    public void setTicksFontSize(int val) { this.ticksFontSize = val; }
+    public Color getTicksFontColor() { return ticksFontColor; }
+    public void setTicksFontColor(Color val) { this.ticksFontColor = val; }
+
+    public String getLabelFontName() { return labelFontName; }
+    public void setLabelFontName(String val) { this.labelFontName = val; }
+    public int getLabelFontSize() { return labelFontSize; }
+    public void setLabelFontSize(int val) { this.labelFontSize = val; }
+    public Color getLabelFontColor() { return labelFontColor; }
+    public void setLabelFontColor(Color val) { this.labelFontColor = val; }
+
+    public double getTitlePadding() { return titlePadding; }
+    public void setTitlePadding(double val) { this.titlePadding = val; }
+    public double getTicksPadding() { return ticksPadding; }
+    public void setTicksPadding(double val) { this.ticksPadding = val; }
+    public double getLabelPadding() { return labelPadding; }
+    public void setLabelPadding(double val) { this.labelPadding = val; }
+
+    public String getXTicksFontName() { return xTicksFontName; }
+    public void setXTicksFontName(String val) { this.xTicksFontName = val; }
+    public int getXTicksFontSize() { return xTicksFontSize; }
+    public void setXTicksFontSize(int val) { this.xTicksFontSize = val; }
+    public Color getXTicksFontColor() { return xTicksFontColor; }
+    public void setXTicksFontColor(Color val) { this.xTicksFontColor = val; }
+    public double getXTicksPadding() { return xTicksPadding; }
+    public void setXTicksPadding(double val) { this.xTicksPadding = val; }
+
+    public String getYTicksFontName() { return yTicksFontName; }
+    public void setYTicksFontName(String val) { this.yTicksFontName = val; }
+    public int getYTicksFontSize() { return yTicksFontSize; }
+    public void setYTicksFontSize(int val) { this.yTicksFontSize = val; }
+    public Color getYTicksFontColor() { return yTicksFontColor; }
+    public void setYTicksFontColor(Color val) { this.yTicksFontColor = val; }
+    public double getYTicksPadding() { return yTicksPadding; }
+    public void setYTicksPadding(double val) { this.yTicksPadding = val; }
+
+    public String getZTicksFontName() { return zTicksFontName; }
+    public void setZTicksFontName(String val) { this.zTicksFontName = val; }
+    public int getZTicksFontSize() { return zTicksFontSize; }
+    public void setZTicksFontSize(int val) { this.zTicksFontSize = val; }
+    public Color getZTicksFontColor() { return zTicksFontColor; }
+    public void setZTicksFontColor(Color val) { this.zTicksFontColor = val; }
+    public double getZTicksPadding() { return zTicksPadding; }
+    public void setZTicksPadding(double val) { this.zTicksPadding = val; }
+
+    public double getScaleFactor() { return scaleFactor; }
+    public void setScaleFactor(double sf) { this.scaleFactor = Math.max(0.05, Math.min(10.0, sf)); }
+
+    public boolean isShowMinorTicks() { return showMinorTicks; }
+    public void setShowMinorTicks(boolean val) { this.showMinorTicks = val; }
+
+    public boolean isShowMinorGrid() { return showMinorGrid; }
+    public void setShowMinorGrid(boolean val) { this.showMinorGrid = val; }
+
+    public static double[] generateMinorTicks(double[] majorTicks, double lo, double hi, boolean log) {
+        return generateMinorTicks(majorTicks, lo, hi, log, 10.0);
+    }
+
+    public static double[] generateMinorTicks(double[] majorTicks, double lo, double hi, boolean log, double baseVal) {
+        if (majorTicks == null || majorTicks.length < 2) {
+            double step = (hi - lo) / 20.0;
+            if (step <= 0) return new double[0];
+            java.util.List<Double> ticks = new java.util.ArrayList<>();
+            for (double t = lo + step; t < hi - 1e-9; t += step) {
+                ticks.add(t);
+            }
+            double[] arr = new double[ticks.size()];
+            for (int i = 0; i < arr.length; i++) arr[i] = ticks.get(i);
+            return arr;
+        }
+
+        java.util.List<Double> ticks = new java.util.ArrayList<>();
+        if (log) {
+            double minMajor = majorTicks[0];
+            double maxMajor = majorTicks[majorTicks.length - 1];
+            double logBase = Math.log(baseVal);
+            int startExp = (int) Math.floor(Math.log(minMajor) / logBase) - 1;
+            int endExp = (int) Math.ceil(Math.log(maxMajor) / logBase) + 1;
+            for (int e = startExp; e <= endExp; e++) {
+                double base = Math.pow(baseVal, e);
+                int limit = (int) Math.round(baseVal);
+                if (limit > 2) {
+                    for (int m = 2; m < limit; m++) {
+                        double val = m * base;
+                        if (val >= lo && val <= hi) {
+                            ticks.add(val);
+                        }
+                    }
+                } else if (limit == 2) {
+                    double val = 1.5 * base;
+                    if (val >= lo && val <= hi) {
+                        ticks.add(val);
+                    }
+                }
+            }
+        } else {
+            double step = majorTicks[1] - majorTicks[0];
+            if (step <= 0) return new double[0];
+            double start = majorTicks[0] - Math.ceil((majorTicks[0] - lo) / step) * step;
+            double end = majorTicks[majorTicks.length - 1] + Math.ceil((hi - majorTicks[majorTicks.length - 1]) / step) * step;
+            
+            for (double t = start; t <= end + 1e-9; t += step) {
+                for (int j = 1; j < 5; j++) {
+                    double val = t + j * (step / 5.0);
+                    if (val >= lo && val <= hi) {
+                        ticks.add(val);
+                    }
+                }
+            }
+        }
+        
+        double[] arr = new double[ticks.size()];
+        for (int i = 0; i < arr.length; i++) arr[i] = ticks.get(i);
+        return arr;
+    }
+
+    public double getMajorTickWidth() { return majorTickWidth; }
+    public void setMajorTickWidth(double val) { this.majorTickWidth = val; }
+
+    public double getMinorTickWidth() { return minorTickWidth; }
+    public void setMinorTickWidth(double val) { this.minorTickWidth = val; }
+
+    public double getMajorGridWidth() { return majorGridWidth; }
+    public void setMajorGridWidth(double val) { this.majorGridWidth = val; }
+
+    public String getMajorGridStyle() { return majorGridStyle; }
+    public void setMajorGridStyle(String val) { this.majorGridStyle = val; }
+
+    public double getMinorGridWidth() { return minorGridWidth; }
+    public void setMinorGridWidth(double val) { this.minorGridWidth = val; }
+
+    public String getMinorGridStyle() { return minorGridStyle; }
+    public void setMinorGridStyle(String val) { this.minorGridStyle = val; }
+
+    public static float[] getDashPattern(String style) {
+        if (style == null) return null;
+        switch (style) {
+            case "Dotted":        return new float[]{2.0f, 4.0f};
+            case "Dashed":        return new float[]{6.0f, 6.0f};
+            case "Dash Dot":      return new float[]{8.0f, 4.0f, 2.0f, 4.0f};
+            case "Dash Dot Dot":  return new float[]{8.0f, 4.0f, 2.0f, 4.0f, 2.0f, 4.0f};
+            case "Loosely Dashed":return new float[]{12.0f, 12.0f};
+            case "Solid":
+            default:              return null;
+        }
+    }
+
+    public boolean isShowGridX() { return showGridX; }
+    public void setShowGridX(boolean val) { this.showGridX = val; }
+
+    public boolean isShowGridY() { return showGridY; }
+    public void setShowGridY(boolean val) { this.showGridY = val; }
+
+    public boolean isShowGridZ() { return showGridZ; }
+    public void setShowGridZ(boolean val) { this.showGridZ = val; }
+
+    public boolean isShowMinorTicksX() { return showMinorTicksX; }
+    public void setShowMinorTicksX(boolean val) { this.showMinorTicksX = val; }
+
+    public boolean isShowMinorTicksY() { return showMinorTicksY; }
+    public void setShowMinorTicksY(boolean val) { this.showMinorTicksY = val; }
+
+    public boolean isShowMinorTicksZ() { return showMinorTicksZ; }
+    public void setShowMinorTicksZ(boolean val) { this.showMinorTicksZ = val; }
+
+    public boolean isShowMinorGridX() { return showMinorGridX; }
+    public void setShowMinorGridX(boolean val) { this.showMinorGridX = val; }
+
+    public boolean isShowMinorGridY() { return showMinorGridY; }
+    public void setShowMinorGridY(boolean val) { this.showMinorGridY = val; }
+
+    public boolean isShowMinorGridZ() { return showMinorGridZ; }
+    public void setShowMinorGridZ(boolean val) { this.showMinorGridZ = val; }
+
+    public double getMajorTickWidthX() { return majorTickWidthX; }
+    public void setMajorTickWidthX(double val) { this.majorTickWidthX = val; }
+
+    public double getMinorTickWidthX() { return minorTickWidthX; }
+    public void setMinorTickWidthX(double val) { this.minorTickWidthX = val; }
+
+    public double getMajorGridWidthX() { return majorGridWidthX; }
+    public void setMajorGridWidthX(double val) { this.majorGridWidthX = val; }
+
+    public String getMajorGridStyleX() { return majorGridStyleX; }
+    public void setMajorGridStyleX(String val) { this.majorGridStyleX = val; }
+
+    public double getMinorGridWidthX() { return minorGridWidthX; }
+    public void setMinorGridWidthX(double val) { this.minorGridWidthX = val; }
+
+    public String getMinorGridStyleX() { return minorGridStyleX; }
+    public void setMinorGridStyleX(String val) { this.minorGridStyleX = val; }
+
+    public double getMajorTickWidthY() { return majorTickWidthY; }
+    public void setMajorTickWidthY(double val) { this.majorTickWidthY = val; }
+
+    public double getMinorTickWidthY() { return minorTickWidthY; }
+    public void setMinorTickWidthY(double val) { this.minorTickWidthY = val; }
+
+    public double getMajorGridWidthY() { return majorGridWidthY; }
+    public void setMajorGridWidthY(double val) { this.majorGridWidthY = val; }
+
+    public String getMajorGridStyleY() { return majorGridStyleY; }
+    public void setMajorGridStyleY(String val) { this.majorGridStyleY = val; }
+
+    public double getMinorGridWidthY() { return minorGridWidthY; }
+    public void setMinorGridWidthY(double val) { this.minorGridWidthY = val; }
+
+    public String getMinorGridStyleY() { return minorGridStyleY; }
+    public void setMinorGridStyleY(String val) { this.minorGridStyleY = val; }
+
+    public double getMajorTickWidthZ() { return majorTickWidthZ; }
+    public void setMajorTickWidthZ(double val) { this.majorTickWidthZ = val; }
+
+    public double getMinorTickWidthZ() { return minorTickWidthZ; }
+    public void setMinorTickWidthZ(double val) { this.minorTickWidthZ = val; }
+
+    public double getMajorGridWidthZ() { return majorGridWidthZ; }
+    public void setMajorGridWidthZ(double val) { this.majorGridWidthZ = val; }
+
+    public String getMajorGridStyleZ() { return majorGridStyleZ; }
+    public void setMajorGridStyleZ(String val) { this.majorGridStyleZ = val; }
+
+    public double getMinorGridWidthZ() { return minorGridWidthZ; }
+    public void setMinorGridWidthZ(double val) { this.minorGridWidthZ = val; }
+
+    public String getMinorGridStyleZ() { return minorGridStyleZ; }
+    public void setMinorGridStyleZ(String val) { this.minorGridStyleZ = val; }
 }

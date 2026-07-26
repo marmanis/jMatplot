@@ -8,7 +8,7 @@ import java.awt.*;
 /**
  * <p><b>Dashed line style configuration</b></p>
  * <p>Demonstrates how to configure the dash pattern of a line.</p>
- * <p>See: <a href="https://matplotlib.org/stable/gallery/lines_bars_and_markers/dashed_line_style.html">Matplotlib Gallery</a></p>
+ *
  */
 public class DashedLineStyle {
 
@@ -37,7 +37,7 @@ public class DashedLineStyle {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Dashed Line Style");
+            JFrame frame = new JFrame("Dashed Line Styles");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.add(new PlotPanel(create()));
             frame.setSize(800, 600);

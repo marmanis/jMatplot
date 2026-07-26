@@ -98,7 +98,8 @@ public class Scatter extends Artist {
             Color c;
             if (perColors != null) {
                 Color base = perColors[i];
-                c = new Color(base.getRed(), base.getGreen(), base.getBlue(), alpha255);
+                int a = Math.max(0, Math.min(255, Math.round(base.getAlpha() * globalAlpha)));
+                c = new Color(base.getRed(), base.getGreen(), base.getBlue(), a);
             } else {
                 c = color;   // already has alpha baked in via setAlpha()
             }

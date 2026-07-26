@@ -93,11 +93,15 @@ public class Bar extends Artist {
         for (int i = 0; i < values.length; i++) {
             double xi    = x[i] - width / 2.0;
             double base  = (bottom != null) ? bottom[i] : 0.0;
+            if (base <= 0.0 && backend.transformY(0.0) == -999999.0) {
+                base = 1.0;
+            }
             double hi    = values[i];
+            double rectHeight = (bottom != null) ? hi : (base > 0 ? hi - base : hi);
 
             Color faceColor = (colors != null && colors.length > i) ? colors[i] : defaultColor;
 
-            Rectangle2D.Double rect = new Rectangle2D.Double(xi, base, width, hi);
+            Rectangle2D.Double rect = new Rectangle2D.Double(xi, base, width, rectHeight);
             backend.drawRectangle(rect, Color.BLACK, faceColor, 1.0f);
 
             // Value label centred in the bar segment (screen-space placement)

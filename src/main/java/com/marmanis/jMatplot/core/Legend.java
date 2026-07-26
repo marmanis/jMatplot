@@ -45,6 +45,16 @@ public class Legend extends Artist {
 
     // ── Construction ──────────────────────────────────────────────────────────
 
+    private String location = "best";
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
     /**
      * Construct a Legend from the axes' complete artist list.
      *
@@ -80,7 +90,11 @@ public class Legend extends Artist {
     public void draw(Backend backend) {
         if (!isVisible() || artists.isEmpty()) return;
 
-        final int n   = artists.size();
+        boolean wasClipped = backend.isDataClip();
+        backend.setDataClip(false);
+
+        try {
+            final int n   = artists.size();
         double xMin   = axes.getXMin();
         double xMax   = axes.getXMax();
         double yMin   = axes.getYMin();
@@ -88,41 +102,83 @@ public class Legend extends Artist {
         double xRange = xMax - xMin;
         double yRange = yMax - yMin;
 
+        // Calculate maximum label length
+        int maxLen = 0;
+        for (Artist a : artists) {
+            String label = a.getLabel();
+            if (label != null) {
+                maxLen = Math.max(maxLen, label.length());
+            }
+        }
+
+        // Convert character width from screen space to data space
+        double screenW = Math.abs(backend.transformX(xMax) - backend.transformX(xMin));
+        if (screenW <= 0) screenW = 500;
+        double textW = (maxLen * 6.5 + 4.0) * (xRange / screenW);
+        textW = Math.max(xRange * 0.05, Math.min(xRange * 0.4, textW));
+
         // ── Legend box geometry (tight, in data units) ────────────────────────
         double swatchW = xRange * 0.08;
         double padX    = xRange * 0.015;
         double padY    = yRange * 0.020;
         double rowH    = yRange * 0.070;
         // Box: [padX] [swatchW] [padX] [textW] [padX]
-        double textW   = xRange * 0.15;
         double boxW    = padX + swatchW + padX + textW + padX;
         double boxH    = padY + rowH * n + padY;
 
-        // ── Pick the least-occupied corner ────────────────────────────────────
-        double inset = 0.025;
-        // Each entry: {boxLeft, boxBottom}
-        double[][] corners = {
-            // upper-right
-            { xMax - boxW - inset * xRange,  yMax - boxH - inset * yRange },
-            // upper-left
-            { xMin + inset * xRange,          yMax - boxH - inset * yRange },
-            // lower-left
-            { xMin + inset * xRange,          yMin + inset * yRange         },
-            // lower-right
-            { xMax - boxW - inset * xRange,  yMin + inset * yRange         },
-        };
+        double boxLeft, boxBottom;
 
-        double bestCost = Double.MAX_VALUE;
-        double boxLeft   = corners[0][0];
-        double boxBottom = corners[0][1];
+        if (axes instanceof PolarAxes) {
+            PolarAxes pax = (PolarAxes) axes;
+            double pr = pax.getRMax();
+            boxLeft = pr * 0.88;
+            boxBottom = pr * 0.88;
+        } else {
+            double inset = 0.025;
+            double[][] corners = {
+                // upper-right
+                { xMax - boxW - inset * xRange,  yMax - boxH - inset * yRange },
+                // upper-left
+                { xMin + inset * xRange,          yMax - boxH - inset * yRange },
+                // lower-left
+                { xMin + inset * xRange,          yMin + inset * yRange         },
+                // lower-right
+                { xMax - boxW - inset * xRange,  yMin + inset * yRange         },
+            };
 
-        for (double[] c : corners) {
-            double bl = c[0], bb = c[1];
-            double cost = sampleDensity(allArtists, bl, bb, bl + boxW, bb + boxH);
-            if (cost < bestCost) {
-                bestCost = cost;
-                boxLeft   = bl;
-                boxBottom = bb;
+            if ("upper right".equalsIgnoreCase(location)) {
+                boxLeft   = corners[0][0];
+                boxBottom = corners[0][1];
+            } else if ("upper left".equalsIgnoreCase(location)) {
+                boxLeft   = corners[1][0];
+                boxBottom = corners[1][1];
+            } else if ("lower left".equalsIgnoreCase(location)) {
+                boxLeft   = corners[2][0];
+                boxBottom = corners[2][1];
+            } else if ("lower right".equalsIgnoreCase(location)) {
+                boxLeft   = corners[3][0];
+                boxBottom = corners[3][1];
+            } else if ("right outside".equalsIgnoreCase(location)) {
+                boxLeft   = xMax + 0.02 * xRange;
+                boxBottom = yMax - boxH;
+            } else if ("bottom outside".equalsIgnoreCase(location)) {
+                boxLeft   = xMin;
+                boxBottom = yMin - 0.08 * yRange - boxH;
+            } else {
+                // "best" or default density sampling
+                double bestCost = Double.MAX_VALUE;
+                boxLeft   = corners[0][0];
+                boxBottom = corners[0][1];
+
+                for (double[] c : corners) {
+                    double bl = c[0], bb = c[1];
+                    double cost = sampleDensity(allArtists, bl, bb, bl + boxW, bb + boxH);
+                    if (cost < bestCost) {
+                        bestCost = cost;
+                        boxLeft   = bl;
+                        boxBottom = bb;
+                    }
+                }
             }
         }
         double boxTop = boxBottom + boxH;
@@ -186,9 +242,12 @@ public class Legend extends Artist {
             backend.drawText(label,
                              swatchX2 + padX,
                              entryY + yRange * 0.010,
-                             Color.BLACK, "SansSerif", 10);
+                             axes.getLegendFontColor(), axes.getLegendFontName(), axes.getLegendFontSize());
 
             entryY -= rowH;
+        }
+        } finally {
+            backend.setDataClip(wasClipped);
         }
     }
 
@@ -331,7 +390,20 @@ public class Legend extends Artist {
         if (a instanceof Line2D)       return ((Line2D)       a).getColor();
         if (a instanceof TickedLine)   return ((TickedLine)   a).getColor();
         if (a instanceof Polyline)     return ((Polyline)     a).getColor();
-        if (a instanceof Scatter)      return ((Scatter)      a).getColor();
+        if (a instanceof Scatter) {
+            Scatter sc = (Scatter) a;
+            Color base;
+            if (sc.getPerColors() != null && sc.getPerColors().length > 0) {
+                base = sc.getPerColors()[0];
+            } else {
+                base = sc.getColor();
+            }
+            if (sc.getPerColors() != null) {
+                int alpha255 = Math.max(0, Math.min(255, Math.round(sc.getGlobalAlpha() * 255)));
+                return new Color(base.getRed(), base.getGreen(), base.getBlue(), alpha255);
+            }
+            return base;
+        }
         if (a instanceof Bar)          return ((Bar)          a).getColor();
         if (a instanceof BarH)         return ((BarH)         a).getDefaultColor();
         if (a instanceof FillBetween)   return ((FillBetween)   a).getColor();

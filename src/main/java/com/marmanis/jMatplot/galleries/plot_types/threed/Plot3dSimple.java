@@ -1,47 +1,30 @@
 package com.marmanis.jMatplot.galleries.plot_types.threed;
 
-import com.marmanis.jMatplot.core.Axes;
-import com.marmanis.jMatplot.core.Figure;
-import com.marmanis.jMatplot.data.DataGenerator;
+import com.marmanis.jMatplot.core.*;
 import com.marmanis.jMatplot.galleries.GalleryExample;
 import com.marmanis.jMatplot.style.StyleSheet;
 
-/**
- * plot(xs, ys, zs)
- * <p>Plot a 3D line.</p>
- * <p>Java equivalent of {@code galleries/plot_types/threed/plot3d_simple.py}</p>
- *
- * @see com.marmanis.jMatplot.core.Axes
- */
 public class Plot3dSimple implements GalleryExample {
-
-    /**
-     * Create and return the Figure for this example.
-     * @return the configured Figure ready to render
-     */
     @Override
     public Figure create() {
         StyleSheet.use(StyleSheet.MPL_GALLERY);
-
-        // Make data
-        double[] x = DataGenerator.linspace(0, 10, 100);
-        double[] y = DataGenerator.apply(x, v -> 4 + Math.sin(2 * v));
-
-        // Plot
         Figure fig = new Figure();
-        Axes ax = fig.addAxes();
-        ax.plot(x, y);
+        Axes3D ax = fig.addAxes3D();
+        int n = 100;
+        double[] x = new double[n];
+        double[] y = new double[n];
+        double[] z = new double[n];
+        for(int i=0; i<n; i++) {
+            double t = i * 0.1;
+            x[i] = Math.sin(t);
+            y[i] = Math.cos(t);
+            z[i] = t;
+        }
+        ax.plot3D(x, y, z);
         ax.setTitle("plot(xs, ys, zs)");
-
         return fig;
     }
-
-    /**
-     * Stand-alone entry point.
-     * @param args command-line arguments (unused)
-     */
     public static void main(String[] args) {
-        Figure fig = new Plot3dSimple().create();
-        System.out.println("Figure: " + fig.getTitle() + " (" + fig.getAxes().size() + " axes)");
+        new Plot3dSimple().create();
     }
 }

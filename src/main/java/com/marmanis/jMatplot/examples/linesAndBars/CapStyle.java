@@ -7,7 +7,7 @@ import java.awt.*;
 /**
  * <p><b>CapStyle</b></p>
  * <p>Demonstrates butt, round, and square cap styles.</p>
- * <p>See: <a href="https://matplotlib.org/stable/gallery/lines_bars_and_markers/capstyle.html">Matplotlib Gallery</a></p>
+ *
  */
 public class CapStyle {
 

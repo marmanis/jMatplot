@@ -1,19 +1,10 @@
 package com.marmanis.jMatplot.galleries.gallery.pie_and_polar_charts;
 
-import com.marmanis.jMatplot.core.Axes;
-import com.marmanis.jMatplot.core.Figure;
-import com.marmanis.jMatplot.data.DataGenerator;
+import com.marmanis.jMatplot.core.*;
 import com.marmanis.jMatplot.galleries.GalleryExample;
 import com.marmanis.jMatplot.style.StyleSheet;
+import java.awt.Color;
 
-/**
- * Nested pie charts
- * <p>Sunburst chart using nested pies.</p>
- * <p>Java equivalent of {@code galleries/gallery/pie_and_polar_charts/nested_pie.py}</p>
- *
- * @see com.marmanis.jMatplot.core.Axes
- * @see <a href="https://matplotlib.org/stable/gallery/pie_and_polar_charts/nested_pie.html">matplotlib: Nested pie charts</a>
- */
 public class NestedPie implements GalleryExample {
 
     /**
@@ -23,28 +14,36 @@ public class NestedPie implements GalleryExample {
     @Override
     public Figure create() {
         StyleSheet.use(StyleSheet.MPL_GALLERY);
-
-        // Make data
-        double[] x = DataGenerator.linspace(0, 10, 50);
-        double[] y = DataGenerator.apply(x, v -> Math.sin(v));
-
-        // Plot
         Figure fig = new Figure();
         Axes ax = fig.addAxes();
-        ax.plot(x, y);
+
+        double[] outerSizes = {92, 77, 39};
+        double[] innerSizes = {60, 32, 37, 40, 29, 10};
+
+        Color[] outerColors = {
+            new Color(0x31, 0x82, 0xBD),
+            new Color(0xE6, 0x55, 0x0D),
+            new Color(0x31, 0xA3, 0x54)
+        };
+
+        Color[] innerColors = {
+            new Color(0x6B, 0xAE, 0xD6), new Color(0x9E, 0xCA, 0xE1),
+            new Color(0xFD, 0x8D, 0x3C), new Color(0xFD, 0xAE, 0x6B),
+            new Color(0x74, 0xC4, 0x76), new Color(0xA1, 0xD9, 0x9B)
+        };
+
+        Pie outer = ax.pie(outerSizes);
+        outer.setRadius(1.0);
+        outer.setWedgeWidth(0.3);
+        outer.setColors(outerColors);
+
+        Pie inner = ax.pie(innerSizes);
+        inner.setRadius(0.7);
+        inner.setWedgeWidth(0.3);
+        inner.setColors(innerColors);
+
         ax.setTitle("Nested pie charts");
-        ax.setXLabel("x");
-        ax.setYLabel("y");
 
         return fig;
-    }
-
-    /**
-     * Stand-alone entry point.
-     * @param args command-line arguments (unused)
-     */
-    public static void main(String[] args) {
-        Figure fig = new NestedPie().create();
-        System.out.println("Figure: " + fig.getTitle() + " (" + fig.getAxes().size() + " axes)");
     }
 }

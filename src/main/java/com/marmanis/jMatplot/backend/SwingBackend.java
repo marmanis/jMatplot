@@ -42,6 +42,8 @@ public class SwingBackend implements Backend {
     // Logarithmic-axis flags (set by setLogScales)
     private boolean logX = false;
     private boolean logY = false;
+    private String nonposX = "mask";
+    private String nonposY = "mask";
 
     // Saved clip shape, used by setDataClip to restore the previous clip region
     private java.awt.Shape savedClip = null;
@@ -115,8 +117,16 @@ public class SwingBackend implements Backend {
      *
      * @param clip {@code true} to constrain drawing to the viewport; {@code false} to restore
      */
+    private boolean isClipped = false;
+
+    @Override
+    public boolean isDataClip() {
+        return isClipped;
+    }
+
     @Override
     public void setDataClip(boolean clip) {
+        this.isClipped = clip;
         if (clip) {
             savedClip = g2d.getClip();
             // Use clip() rather than setClip() so we intersect with any outer clip
@@ -145,6 +155,14 @@ public class SwingBackend implements Backend {
         this.logY = logY;
     }
 
+    @Override
+    public void setLogScales(boolean logX, boolean logY, String nonposX, String nonposY) {
+        this.logX = logX;
+        this.logY = logY;
+        this.nonposX = nonposX;
+        this.nonposY = nonposY;
+    }
+
     // ── Coordinate transforms ────────────────────────────────────────────────
 
     /**
@@ -161,7 +179,14 @@ public class SwingBackend implements Backend {
      */
     @Override
     public double transformX(double x) {
-        if (logX && x > 0 && xMin > 0 && xMax > 0) {
+        if (logX && xMin > 0 && xMax > 0) {
+            if (x <= 0) {
+                if ("clip".equalsIgnoreCase(nonposX)) {
+                    x = 1e-7;
+                } else {
+                    return -999999.0;
+                }
+            }
             double logVal = Math.log10(x);
             double logMin = Math.log10(xMin);
             double logMax = Math.log10(xMax);
@@ -184,7 +209,14 @@ public class SwingBackend implements Backend {
      */
     @Override
     public double transformY(double y) {
-        if (logY && y > 0 && yMin > 0 && yMax > 0) {
+        if (logY && yMin > 0 && yMax > 0) {
+            if (y <= 0) {
+                if ("clip".equalsIgnoreCase(nonposY)) {
+                    y = 1e-7;
+                } else {
+                    return -999999.0;
+                }
+            }
             double logVal = Math.log10(y);
             double logMin = Math.log10(yMin);
             double logMax = Math.log10(yMax);
@@ -199,6 +231,10 @@ public class SwingBackend implements Backend {
     @Override public double getVy() { return vy; }
     @Override public double getVw() { return vw; }
     @Override public double getVh() { return vh; }
+    @Override public double getXMin() { return xMin; }
+    @Override public double getXMax() { return xMax; }
+    @Override public double getYMin() { return yMin; }
+    @Override public double getYMax() { return yMax; }
 
     // ── Primitive drawing — data coordinates ─────────────────────────────────
 
@@ -303,13 +339,16 @@ public class SwingBackend implements Backend {
 
     @Override
     public void drawRectangle(Rectangle2D rect, Color edgeColor, Color faceColor, float lineWidth) {
-        // rect is in data coordinates; transform top-left corner then scale
-        double tx = transformX(rect.getX());
-        double ty = transformY(rect.getY() + rect.getHeight()); // flip: top-left in screen
-        double xRange = (xMax == xMin) ? 1.0 : (xMax - xMin);
-        double yRange = (yMax == yMin) ? 1.0 : (yMax - yMin);
-        double tw = (rect.getWidth()  / xRange) * vw;
-        double th = (rect.getHeight() / yRange) * vh;
+        double screenXLeft = transformX(rect.getX());
+        double screenXRight = transformX(rect.getX() + rect.getWidth());
+        double tx = Math.min(screenXLeft, screenXRight);
+        double tw = Math.abs(screenXRight - screenXLeft);
+
+        double screenYBottom = transformY(rect.getY());
+        double screenYTop = transformY(rect.getY() + rect.getHeight());
+        double ty = Math.min(screenYBottom, screenYTop);
+        double th = Math.abs(screenYBottom - screenYTop);
+
         Rectangle2D.Double sr = new Rectangle2D.Double(tx, ty, tw, th);
         if (faceColor != null) { g2d.setColor(faceColor); g2d.fill(sr); }
         if (edgeColor != null) {
@@ -332,14 +371,15 @@ public class SwingBackend implements Backend {
     @Override
     public void drawGradientBar(double x, double y, double w, double h,
                                  Color colorBottom, Color colorTop) {
-        double xRange = (xMax == xMin) ? 1.0 : (xMax - xMin);
-        double yRange = (yMax == yMin) ? 1.0 : (yMax - yMin);
+        double screenXLeft = transformX(x);
+        double screenXRight = transformX(x + w);
+        double tx = Math.min(screenXLeft, screenXRight);
+        double tw = Math.abs(screenXRight - screenXLeft);
 
-        // Screen rectangle (ty is the TOP of the bar in screen/y-down coords)
-        double tx = transformX(x);
-        double ty = transformY(y + h);   // top-left corner in screen space
-        double tw = (w / xRange) * vw;
-        double th = (h / yRange) * vh;
+        double screenYBottom = transformY(y);
+        double screenYTop = transformY(y + h);
+        double ty = Math.min(screenYBottom, screenYTop);
+        double th = Math.abs(screenYBottom - screenYTop);
 
         Rectangle2D.Double sr = new Rectangle2D.Double(tx, ty, tw, th);
 
@@ -404,6 +444,19 @@ public class SwingBackend implements Backend {
         g2d.draw(new Line2D.Double(x1, y1, x2, y2));
     }
 
+    @Override
+    public void drawScreenLine(double x1, double y1, double x2, double y2,
+                               Color color, float lineWidth, float[] dashPattern) {
+        g2d.setColor(color);
+        if (dashPattern != null && dashPattern.length > 0) {
+            g2d.setStroke(new java.awt.BasicStroke(lineWidth, java.awt.BasicStroke.CAP_BUTT, java.awt.BasicStroke.JOIN_MITER,
+                                                    10.0f, dashPattern, 0.0f));
+        } else {
+            g2d.setStroke(new java.awt.BasicStroke(lineWidth));
+        }
+        g2d.draw(new Line2D.Double(x1, y1, x2, y2));
+    }
+
     /**
      * Draw a string at an <em>absolute screen coordinate</em>.
      *
@@ -423,6 +476,76 @@ public class SwingBackend implements Backend {
         g2d.setColor(color);
         g2d.setFont(new java.awt.Font(fontName, java.awt.Font.PLAIN, fontSize));
         g2d.drawString(text, (float) x, (float) y);
+    }
+
+    @Override
+    public double measureTextWidth(String text, String fontName, int fontSize) {
+        if (text == null || text.isEmpty()) return 0;
+        java.awt.Font font = new java.awt.Font(fontName, java.awt.Font.PLAIN, fontSize);
+        java.awt.FontMetrics fm = g2d.getFontMetrics(font);
+        return fm.stringWidth(text);
+    }
+
+    @Override
+    public void drawScreenPath(Path2D path, Color edgeColor, Color faceColor, float lineWidth) {
+        if (faceColor != null) {
+            g2d.setColor(faceColor);
+            g2d.fill(path);
+        }
+        if (edgeColor != null) {
+            g2d.setColor(edgeColor);
+            g2d.setStroke(new java.awt.BasicStroke(lineWidth));
+            g2d.draw(path);
+        }
+    }
+
+    @Override
+    public void drawScreenMarker(double x, double y, String markerType, float size, Color color) {
+        g2d.setColor(color);
+        double h  = size / 2.0;
+        switch (markerType == null ? "." : markerType) {
+            case "o":
+                g2d.fill(new java.awt.geom.Ellipse2D.Double(x - h, y - h, size, size));
+                break;
+            case "s":
+                g2d.fill(new Rectangle2D.Double(x - h, y - h, size, size));
+                break;
+            case "d":
+            case "D": {
+                Path2D.Double p = new Path2D.Double();
+                p.moveTo(x, y - h);
+                p.lineTo(x + h, y);
+                p.lineTo(x, y + h);
+                p.lineTo(x - h, y);
+                p.closePath();
+                g2d.fill(p);
+                break;
+            }
+            case "^":
+            case "v": {
+                Path2D.Double p = new Path2D.Double();
+                if ("^".equals(markerType)) {
+                    p.moveTo(x, y - h); p.lineTo(x + h, y + h); p.lineTo(x - h, y + h);
+                } else {
+                    p.moveTo(x, y + h); p.lineTo(x + h, y - h); p.lineTo(x - h, y - h);
+                }
+                p.closePath();
+                g2d.fill(p);
+                break;
+            }
+            case "+":
+                g2d.setStroke(new java.awt.BasicStroke(1.5f));
+                g2d.draw(new Line2D.Double(x - h, y, x + h, y));
+                g2d.draw(new Line2D.Double(x, y - h, x, y + h));
+                break;
+            case "x":
+                g2d.setStroke(new java.awt.BasicStroke(1.5f));
+                g2d.draw(new Line2D.Double(x - h, y - h, x + h, y + h));
+                g2d.draw(new Line2D.Double(x + h, y - h, x - h, y + h));
+                break;
+            default:
+                g2d.fill(new java.awt.geom.Ellipse2D.Double(x - 2, y - 2, 4, 4));
+        }
     }
 
     /**
@@ -505,7 +628,6 @@ public class SwingBackend implements Backend {
 
     @Override
     public void clear() {
-        g2d.setBackground(Color.WHITE);
         g2d.clearRect(0, 0, width, height);
     }
 }

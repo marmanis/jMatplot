@@ -46,9 +46,7 @@ public class MarkeveryPolarExample {
     public static Figure createFigure() {
         Figure fig = new Figure();
         int cols = 3, rows = 3;
-        double padX = 0.04, padY = 0.04;
-        double cellW = (1.0 - padX * (cols + 1)) / cols;
-        double cellH = (1.0 - padY * (rows + 1)) / rows;
+        Axes[][] grid = fig.subplots(rows, cols);
 
         double[] r = DataGenerator.linspace(0, 3.0, 200);
         double[] theta = DataGenerator.apply(r, v -> 2 * Math.PI * v);
@@ -62,9 +60,7 @@ public class MarkeveryPolarExample {
         for (int rIdx = 0; rIdx < rows; rIdx++) {
             for (int c = 0; c < cols; c++) {
                 int idx = rIdx * cols + c;
-                double left   = padX + c * (cellW + padX);
-                double bottom = padY + (rows - 1 - rIdx) * (cellH + padY);
-                Axes ax = fig.addAxes(left, bottom, cellW, cellH);
+                Axes ax = grid[rIdx][c];
 
                 Line2D line = ax.plot(x, y);
                 line.setColor(COLORS[idx % COLORS.length]);

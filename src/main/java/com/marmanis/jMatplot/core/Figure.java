@@ -38,6 +38,22 @@ public class Figure extends Artist {
     private static final double MARGIN_BOTTOM = 0.12;
     private static final double MARGIN_TOP    = 0.08;
 
+    // Spacing between subplots as a fraction of cell size
+    private double hspace = 0.2; // default vertical padding
+    private double wspace = 0.2; // default horizontal padding
+    private Color bgColor = Color.WHITE;
+
+    public Color getBgColor() {
+        return bgColor;
+    }
+
+    public void setBgColor(Color bgColor) {
+        this.bgColor = bgColor;
+    }
+
+    private int gridRows = -1;
+    private int gridCols = -1;
+
     /** All Axes managed by this figure. */
     private final List<Axes> axesList = new ArrayList<>();
 
@@ -60,6 +76,48 @@ public class Figure extends Artist {
      */
     public Axes addAxes() {
         Axes axes = new Axes(this);
+        axesList.add(axes);
+        return axes;
+    }
+
+    /**
+     * Add a polar Axes to this figure.
+     *
+     * @return the newly created PolarAxes
+     */
+    public PolarAxes addPolarAxes() {
+        PolarAxes axes = new PolarAxes(this);
+        axesList.add(axes);
+        return axes;
+    }
+
+    /**
+     * Add a polar Axes at an explicit normalised position.
+     */
+    public PolarAxes addPolarAxes(double x, double y, double width, double height) {
+        PolarAxes axes = new PolarAxes(this);
+        axes.setPosition(new java.awt.geom.Rectangle2D.Double(x, y, width, height));
+        axesList.add(axes);
+        return axes;
+    }
+
+    /**
+     * Add a 3D Axes to this figure.
+     *
+     * @return the newly created Axes3D
+     */
+    public Axes3D addAxes3D() {
+        Axes3D axes = new Axes3D(this);
+        axesList.add(axes);
+        return axes;
+    }
+
+    /**
+     * Add a 3D Axes at an explicit normalised position.
+     */
+    public Axes3D addAxes3D(double x, double y, double width, double height) {
+        Axes3D axes = new Axes3D(this);
+        axes.setPosition(new java.awt.geom.Rectangle2D.Double(x, y, width, height));
         axesList.add(axes);
         return axes;
     }
@@ -102,19 +160,25 @@ public class Figure extends Artist {
      *         where {@code [0][0]} is the <em>top-left</em> subplot
      */
     public Axes[][] subplots(int nrows, int ncols) {
-        double cellW = 1.0 / ncols;
-        double cellH = 1.0 / nrows;
+        this.gridRows = nrows;
+        this.gridCols = ncols;
+        double cellW = 1.0 / (ncols + (ncols - 1) * wspace);
+        double cellH = 1.0 / (nrows + (nrows - 1) * hspace);
         Axes[][] grid = new Axes[nrows][ncols];
         for (int r = 0; r < nrows; r++) {
             for (int c = 0; c < ncols; c++) {
-                double cellX = c * cellW;
+                double cellX = c * cellW * (1.0 + wspace);
                 // y=0 is figure bottom; row 0 is the top row
-                double cellY = 1.0 - (r + 1) * cellH;
+                double cellY = 1.0 - (r + 1) * cellH - r * hspace * cellH;
                 double axX = cellX + MARGIN_LEFT   * cellW;
                 double axY = cellY + MARGIN_BOTTOM * cellH;
                 double axW = cellW * (1.0 - MARGIN_LEFT   - MARGIN_RIGHT);
                 double axH = cellH * (1.0 - MARGIN_BOTTOM - MARGIN_TOP);
-                grid[r][c] = addAxes(axX, axY, axW, axH);
+                
+                Axes axes = new Axes(this);
+                axes.setPositionAuto(new java.awt.geom.Rectangle2D.Double(axX, axY, axW, axH));
+                axesList.add(axes);
+                grid[r][c] = axes;
             }
         }
         return grid;
@@ -134,6 +198,14 @@ public class Figure extends Artist {
     @Override
     public void draw(Backend backend) {
         if (!isVisible()) return;
+
+        // Render figure suptitle
+        if (title != null && !title.isEmpty()) {
+            double tx = backend.getVw() / 2.0 - title.length() * 4.0;
+            double ty = 25.0;
+            backend.drawScreenText(title, tx, ty, Color.BLACK, "SansSerif", 16);
+        }
+
         int n = axesList.size();
         if (n == 0) return;
 
@@ -141,12 +213,16 @@ public class Figure extends Artist {
         long autoCount = axesList.stream().filter(a -> !a.isPositionManual()).count();
 
         // Determine grid dimensions for the auto-placed axes only.
-        int cols = (autoCount > 0) ? (int) Math.ceil(Math.sqrt(autoCount)) : 1;
-        int rows = (autoCount > 0) ? (int) Math.ceil((double) autoCount / cols) : 1;
+        int cols = gridCols;
+        int rows = gridRows;
+        if (cols <= 0 || rows <= 0) {
+            cols = (autoCount > 0) ? (int) Math.ceil(Math.sqrt(autoCount)) : 1;
+            rows = (autoCount > 0) ? (int) Math.ceil((double) autoCount / cols) : 1;
+        }
 
         // Cell size in normalised figure coordinates
-        double cellW = 1.0 / cols;
-        double cellH = 1.0 / rows;
+        double cellW = 1.0 / (cols + (cols - 1) * wspace);
+        double cellH = 1.0 / (rows + (rows - 1) * hspace);
 
         int autoIdx = 0;
         for (int i = 0; i < n; i++) {
@@ -158,14 +234,28 @@ public class Figure extends Artist {
                 int col = autoIdx % cols;
 
                 // Cell origin (bottom-left, matplotlib convention: y=0 is bottom)
-                double cellX = col * cellW;
-                double cellY = 1.0 - (row + 1) * cellH;   // flip rows
+                double cellX = col * cellW * (1.0 + wspace);
+                double cellY = 1.0 - (row + 1) * cellH - row * hspace * cellH;   // flip rows
 
-                // Inset by per-cell margins to leave room for labels/ticks
-                double axX = cellX + MARGIN_LEFT   * cellW;
-                double axY = cellY + MARGIN_BOTTOM * cellH;
-                double axW = cellW * (1.0 - MARGIN_LEFT - MARGIN_RIGHT);
-                double axH = cellH * (1.0 - MARGIN_BOTTOM - MARGIN_TOP);
+                 // Inset by per-cell margins to leave room for labels/ticks
+                double marginLeft = MARGIN_LEFT;
+                double marginRight = MARGIN_RIGHT;
+                double marginBottom = MARGIN_BOTTOM;
+                double marginTop = MARGIN_TOP;
+
+                Legend leg = ax.getLegend();
+                if (leg != null) {
+                    if ("right outside".equalsIgnoreCase(leg.getLocation())) {
+                        marginRight = 0.22;
+                    } else if ("bottom outside".equalsIgnoreCase(leg.getLocation())) {
+                        marginBottom = 0.25;
+                    }
+                }
+
+                double axX = cellX + marginLeft   * cellW;
+                double axY = cellY + marginBottom * cellH;
+                double axW = cellW * (1.0 - marginLeft - marginRight);
+                double axH = cellH * (1.0 - marginBottom - marginTop);
 
                 // Use the internal setter so the manual-positioning flag stays false
                 ax.setPositionAuto(
@@ -206,8 +296,8 @@ public class Figure extends Artist {
         Graphics2D g2d = img.createGraphics();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING,      RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        // White background
-        g2d.setColor(Color.WHITE);
+        // Background color
+        g2d.setColor(bgColor != null ? bgColor : Color.WHITE);
         g2d.fillRect(0, 0, widthPx, heightPx);
 
         SwingBackend backend = new SwingBackend(g2d, widthPx, heightPx);
@@ -261,4 +351,13 @@ public class Figure extends Artist {
 
     /** @param title the figure suptitle */
     public void setTitle(String title) { this.title = title; }
+
+    /** @param title the figure suptitle */
+    public void suptitle(String title) { this.title = title; }
+
+    public double getHspace() { return hspace; }
+    public void setHspace(double hspace) { this.hspace = hspace; }
+
+    public double getWspace() { return wspace; }
+    public void setWspace(double wspace) { this.wspace = wspace; }
 }

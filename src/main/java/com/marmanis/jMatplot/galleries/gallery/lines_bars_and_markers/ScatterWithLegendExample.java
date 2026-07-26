@@ -9,11 +9,7 @@ import java.awt.Color;
 import java.util.Random;
 
 /**
- * jMatplot equivalent of the matplotlib "Scatter with Legend" gallery example.
  *
- * <p>See:
- * <a href="https://matplotlib.org/stable/gallery/lines_bars_and_markers/scatter_with_legend.html">
- * scatter_with_legend.html</a>
  *
  * <p>Demonstrates combining a scatter plot with a legend.  Each of five species
  * (groups) is given a distinct colour; the legend identifies each group.
@@ -58,7 +54,7 @@ public class ScatterWithLegendExample {
         ax.setXLim(0, 1);
         ax.setYLim(0, 1);
         ax.setTitle("Scatter with Legend");
-        ax.legend();
+        ax.legend("right outside");
         return fig;
     }
 

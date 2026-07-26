@@ -46,6 +46,7 @@ public class GalleryRenderer {
             try {
                 Figure fig = buildFigure(slug);
                 if (fig != null) {
+                    applySettings(fig);
                     int[] sz = figureSize(slug);
                     fig.savefig(outDir + "/" + slug + ".jpg", sz[0], sz[1]);
                     System.out.println("  ✓ " + slug);
@@ -91,6 +92,147 @@ public class GalleryRenderer {
                 return new int[]{SpectrumDemoExample.WIDTH, SpectrumDemoExample.HEIGHT};
             default:
                 return new int[]{W, H};
+        }
+    }
+
+    private static void applySettings(Figure fig) {
+        double defaultSubplotsHspace = 0.3;
+        double defaultSubplotsWspace = 0.15000000000000002;
+        double defaultScaleFactor = 0.8500000000000001;
+
+        Color defaultFigureBgColor = new Color(0x3D, 0x5D, 0x7B);
+
+        boolean defaultShowGridX = true;
+        boolean defaultShowMinorTicksX = true;
+        boolean defaultShowMinorGridX = true;
+        double defaultMajorTickWidthX = 2.0;
+        double defaultMinorTickWidthX = 1.0;
+        double defaultMajorGridWidthX = 2.0;
+        String defaultMajorGridStyleX = "Solid";
+        double defaultMinorGridWidthX = 0.4;
+        String defaultMinorGridStyleX = "Dashed";
+
+        boolean defaultShowGridY = true;
+        boolean defaultShowMinorTicksY = true;
+        boolean defaultShowMinorGridY = true;
+        double defaultMajorTickWidthY = 1.0;
+        double defaultMinorTickWidthY = 1.0;
+        double defaultMajorGridWidthY = 2.0;
+        String defaultMajorGridStyleY = "Solid";
+        double defaultMinorGridWidthY = 0.4;
+        String defaultMinorGridStyleY = "Dashed";
+
+        String defaultTitleFontName2D = "Times New Roman";
+        int defaultTitleFontSize2D = 20;
+        Color defaultTitleFontColor2D = new Color(0xF9, 0xF9, 0x2E);
+        double defaultTitlePadding2D = 15.0;
+
+        String defaultLabelFontName2D = "Courier New";
+        int defaultLabelFontSize2D = 23;
+        Color defaultLabelFontColor2D = new Color(0xFF, 0xFF, 0x21);
+        double defaultLabelPadding2D = 45.0;
+
+        String defaultXTicksFontName2D = "Times New Roman";
+        int defaultXTicksFontSize2D = 18;
+        Color defaultXTicksFontColor2D = new Color(0xFF, 0xFF, 0x21);
+        double defaultXTicksPadding2D = 25.0;
+
+        String defaultYTicksFontName2D = "Times New Roman";
+        int defaultYTicksFontSize2D = 18;
+        Color defaultYTicksFontColor2D = new Color(0xFF, 0xFF, 0x21);
+        double defaultYTicksPadding2D = 35.0;
+
+        // Polar configs
+        String defaultTitleFontNamePiePolar = "SansSerif";
+        int defaultTitleFontSizePiePolar = 28;
+        Color defaultTitleFontColorPiePolar = new Color(0xFF, 0xFF, 0x66);
+        double defaultTitlePaddingPiePolar = 20.0;
+
+        String defaultLabelFontNamePiePolar = "Arial";
+        int defaultLabelFontSizePiePolar = 20;
+        Color defaultLabelFontColorPiePolar = new Color(0xFF, 0xFF, 0x66);
+        double defaultLabelPaddingPiePolar = 10.0;
+
+        String defaultRadialTicksFontNamePiePolar = "SansSerif";
+        int defaultRadialTicksFontSizePiePolar = 14;
+        Color defaultRadialTicksFontColorPiePolar = new Color(0x50, 0x50, 0x50);
+        double defaultRadialTicksPaddingPiePolar = 5.0;
+
+        // Legend configs
+        String defaultLegendFontName = "Dialog";
+        int defaultLegendFontSize = 14;
+        Color defaultLegendFontColor = new Color(0);
+
+        fig.setHspace(defaultSubplotsHspace);
+        fig.setWspace(defaultSubplotsWspace);
+        fig.setBgColor(defaultFigureBgColor);
+
+        for (Axes ax : fig.getAxes()) {
+            if (ax instanceof PolarAxes) {
+                PolarAxes pax = (PolarAxes) ax;
+                pax.setTitleFontName(defaultTitleFontNamePiePolar);
+                pax.setTitleFontSize(defaultTitleFontSizePiePolar);
+                pax.setTitleFontColor(defaultTitleFontColorPiePolar);
+                pax.setTitlePadding(defaultTitlePaddingPiePolar);
+
+                pax.setThetaFontName(defaultLabelFontNamePiePolar);
+                pax.setThetaFontSize(defaultLabelFontSizePiePolar);
+                pax.setThetaFontColor(defaultLabelFontColorPiePolar);
+                pax.setLabelPadding(defaultLabelPaddingPiePolar);
+
+                pax.setRTicksFontName(defaultRadialTicksFontNamePiePolar);
+                pax.setRTicksFontSize(defaultRadialTicksFontSizePiePolar);
+                pax.setRTicksFontColor(defaultRadialTicksFontColorPiePolar);
+            } else {
+                ax.setTitleFontName(defaultTitleFontName2D);
+                ax.setTitleFontSize(defaultTitleFontSize2D);
+                ax.setTitleFontColor(defaultTitleFontColor2D);
+                ax.setTitlePadding(defaultTitlePadding2D);
+
+                ax.setLabelFontName(defaultLabelFontName2D);
+                ax.setLabelFontSize(defaultLabelFontSize2D);
+                ax.setLabelFontColor(defaultLabelFontColor2D);
+                ax.setLabelPadding(defaultLabelPadding2D);
+
+                ax.setXTicksFontName(defaultXTicksFontName2D);
+                ax.setXTicksFontSize(defaultXTicksFontSize2D);
+                ax.setXTicksFontColor(defaultXTicksFontColor2D);
+                ax.setXTicksPadding(defaultXTicksPadding2D);
+
+                ax.setYTicksFontName(defaultYTicksFontName2D);
+                ax.setYTicksFontSize(defaultYTicksFontSize2D);
+                ax.setYTicksFontColor(defaultYTicksFontColor2D);
+                ax.setYTicksPadding(defaultYTicksPadding2D);
+            }
+
+            // Apply Legend typography settings
+            ax.setLegendFontName(defaultLegendFontName);
+            ax.setLegendFontSize(defaultLegendFontSize);
+            ax.setLegendFontColor(defaultLegendFontColor);
+
+            ax.setScaleFactor(defaultScaleFactor);
+
+            ax.setShowGridX(defaultShowGridX);
+            ax.setShowMinorTicksX(defaultShowMinorTicksX);
+            ax.setShowMinorGridX(defaultShowMinorGridX);
+            ax.setMajorTickWidthX(defaultMajorTickWidthX);
+            ax.setMinorTickWidthX(defaultMinorTickWidthX);
+            ax.setMajorGridWidthX(defaultMajorGridWidthX);
+            ax.setMajorGridStyleX(defaultMajorGridStyleX);
+            ax.setMinorGridWidthX(defaultMinorGridWidthX);
+            ax.setMinorGridStyleX(defaultMinorGridStyleX);
+
+            ax.setShowGridY(defaultShowGridY);
+            ax.setShowMinorTicksY(defaultShowMinorTicksY);
+            ax.setShowMinorGridY(defaultShowMinorGridY);
+            ax.setMajorTickWidthY(defaultMajorTickWidthY);
+            ax.setMinorTickWidthY(defaultMinorTickWidthY);
+            ax.setMajorGridWidthY(defaultMajorGridWidthY);
+            ax.setMajorGridStyleY(defaultMajorGridStyleY);
+            ax.setMinorGridWidthY(defaultMinorGridWidthY);
+            ax.setMinorGridStyleY(defaultMinorGridStyleY);
+
+            ax.setShowGridZ(false);
         }
     }
 

@@ -1,19 +1,10 @@
 package com.marmanis.jMatplot.galleries.gallery.pie_and_polar_charts;
 
-import com.marmanis.jMatplot.core.Axes;
-import com.marmanis.jMatplot.core.Figure;
-import com.marmanis.jMatplot.data.DataGenerator;
+import com.marmanis.jMatplot.core.*;
 import com.marmanis.jMatplot.galleries.GalleryExample;
 import com.marmanis.jMatplot.style.StyleSheet;
+import java.awt.Color;
 
-/**
- * Pie and Donut Charts
- * <p>Pie and donut using bar on polar axes.</p>
- * <p>Java equivalent of {@code galleries/gallery/pie_and_polar_charts/pie_and_donut_chart.py}</p>
- *
- * @see com.marmanis.jMatplot.core.Axes
- * @see <a href="https://matplotlib.org/stable/gallery/pie_and_polar_charts/pie_and_donut_chart.html">matplotlib: Pie and Donut Charts</a>
- */
 public class PieAndDonut implements GalleryExample {
 
     /**
@@ -23,28 +14,27 @@ public class PieAndDonut implements GalleryExample {
     @Override
     public Figure create() {
         StyleSheet.use(StyleSheet.MPL_GALLERY);
-
-        // Make data
-        double[] x = DataGenerator.linspace(0, 10, 50);
-        double[] y = DataGenerator.apply(x, v -> Math.sin(v));
-
-        // Plot
         Figure fig = new Figure();
         Axes ax = fig.addAxes();
-        ax.plot(x, y);
-        ax.setTitle("Pie and Donut Charts");
-        ax.setXLabel("x");
-        ax.setYLabel("y");
+
+        double[] sizes = {375, 75, 250, 300};
+        String[] labels = {"flour", "sugar", "butter", "berries"};
+        Color[] colors = {
+            new Color(0x1F, 0x77, 0xB4),
+            new Color(0xFF, 0x7F, 0x0E),
+            new Color(0x2C, 0xA0, 0x2C),
+            new Color(0xD6, 0x27, 0x28)
+        };
+
+        Pie pie = ax.pie(sizes);
+        pie.setRadius(1.0);
+        pie.setWedgeWidth(0.4);
+        pie.setLabels(labels);
+        pie.setColors(colors);
+        pie.setAutopct("%1.1f%%");
+
+        ax.setTitle("Matplotlib bakery: A pie");
 
         return fig;
-    }
-
-    /**
-     * Stand-alone entry point.
-     * @param args command-line arguments (unused)
-     */
-    public static void main(String[] args) {
-        Figure fig = new PieAndDonut().create();
-        System.out.println("Figure: " + fig.getTitle() + " (" + fig.getAxes().size() + " axes)");
     }
 }

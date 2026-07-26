@@ -5,11 +5,7 @@ import com.marmanis.jMatplot.core.BarH;
 import com.marmanis.jMatplot.core.Figure;
 import java.awt.Color;
 /**
- * jMatplot equivalent of the matplotlib "Horizontal Barchart Distribution" gallery example.
- *
- * <p>See the full gallery at
- * <a href="https://matplotlib.org/stable/gallery/lines_bars_and_markers/horizontal_barchart_distribution.html">
- * horizontal_barchart_distribution.html</a>
+ * 
  *
  * <p>Call {@link #createFigure()} to obtain a configured {@link Figure}
  * that can be displayed with {@code fig.show()} or saved with
@@ -40,9 +36,8 @@ public class HorizontalBarchartDistributionExample {
             double left = 0;
             for (int cat = 0; cat < 5; cat++) {
                 double val = data[q][cat];
-                BarH seg = ax.barh(new double[]{q}, new double[]{val}, 0.5);
+                BarH seg = ax.barh(new double[]{q}, new double[]{val}, 0.5, new double[]{left});
                 seg.setColor(palette[cat]);
-                seg.setLeft(new double[]{left});
                 left += val;
             }
         }

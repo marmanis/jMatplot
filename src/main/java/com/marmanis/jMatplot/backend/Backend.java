@@ -103,9 +103,38 @@ public interface Backend {
     void drawScreenLine(double x1, double y1, double x2, double y2, Color color, float lineWidth);
 
     /**
+     * Draw a line in absolute screen coordinates with an optional dash pattern.
+     */
+    default void drawScreenLine(double x1, double y1, double x2, double y2, Color color, float lineWidth, float[] dashPattern) {
+        drawScreenLine(x1, y1, x2, y2, color, lineWidth);
+    }
+
+    /**
      * Draw text in absolute screen coordinates.
      */
     void drawScreenText(String text, double x, double y, Color color, String fontName, int fontSize);
+
+    /**
+     * Measure the width of the given text in pixels for the specified font.
+     */
+    default double measureTextWidth(String text, String fontName, int fontSize) {
+        if (text == null) return 0;
+        return text.length() * fontSize * 0.55;
+    }
+
+    /**
+     * Draw a path in absolute screen coordinates.
+     */
+    default void drawScreenPath(Path2D path, Color edgeColor, Color faceColor, float lineWidth) {
+        // Default no-op
+    }
+
+    /**
+     * Draw a marker in absolute screen coordinates.
+     */
+    default void drawScreenMarker(double x, double y, String markerType, float size, Color color) {
+        // Default no-op
+    }
 
     /**
      * Draw text in absolute screen coordinates, rotated about the given centre point.
@@ -177,6 +206,12 @@ public interface Backend {
         // default: no-op (linear is always the base case)
     }
 
+    default void setLogScales(boolean logX, boolean logY, String nonposX, String nonposY) {
+        setLogScales(logX, logY);
+    }
+
+    default boolean isDataClip() { return false; }
+
     /**
      * Get the current viewport X origin in pixels.
      */
@@ -198,6 +233,11 @@ public interface Backend {
      * Used by float-based {@code markevery} to compute the axes diagonal.
      */
     default double getVh() { return 0; }
+
+    default double getXMin() { return 0.0; }
+    default double getXMax() { return 1.0; }
+    default double getYMin() { return 0.0; }
+    default double getYMax() { return 1.0; }
 
     /**
      * Draw a multi-segment polyline as a single stroke, preserving the specified

@@ -95,7 +95,26 @@ public class LinestylesExample {
      * @return configured Figure
      */
     public static Figure createFigure() {
-        Figure fig = new Figure();
+        Figure fig = new Figure() {
+            @Override
+            public void draw(com.marmanis.jMatplot.backend.Backend backend) {
+                double hs = getHspace();
+                java.util.List<Axes> axes = getAxes();
+                if (axes.size() == 2) {
+                    double cellW = 0.65;
+                    double totalH = 1.0 - 0.03 - 0.03;
+                    double gap = hs * 0.15;
+                    double cellH = (totalH - gap) / 2.0;
+                    
+                    double rowBottom1 = 0.03;
+                    double rowBottom0 = 0.03 + cellH + gap;
+                    
+                    axes.get(0).setPosition(new java.awt.geom.Rectangle2D.Double(0.32, rowBottom0, cellW, cellH));
+                    axes.get(1).setPosition(new java.awt.geom.Rectangle2D.Double(0.32, rowBottom1, cellW, cellH));
+                }
+                super.draw(backend);
+            }
+        };
 
         Axes axNamed = fig.addAxes(0.32, 0.57, 0.65, 0.37);
         buildPanel(axNamed, NAMED_LABELS, NAMED_DASHES, "Named linestyles");
