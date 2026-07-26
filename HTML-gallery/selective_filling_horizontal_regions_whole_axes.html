@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selective filling of horizontal regions across whole axes — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Selective filling of horizontal regions across whole axes</span>
+</div>
+<div class="container">
+  <h1>Selective filling of horizontal regions across whole axes</h1>
+  <div class="desc">Mark x-ranges where a condition holds with bands spanning the full Axes height, independent of y-limits.</div>
+  <div class="tags"><span>fill</span></div>
+  <div class="demo-box">
+    <img src="images/selective_filling_horizontal_regions_whole_axes.jpg" alt="selective_filling_horizontal_regions_whole_axes" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — SelectiveFillingHorizontalRegionsWholeAxesExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the &quot;Selectively marking horizontal regions across
+ * the whole Axes&quot; section of the matplotlib &quot;Fill the area between two
+ * lines&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/fill_between_demo.html&quot;&gt;
+ * fill_between_demo.html&lt;/a&gt;
+ *
+ * &lt;p&gt;matplotlib marks the regions where {@code y &gt; threshold} across the
+ * full vertical extent of the Axes by combining {@code fill_between} with a
+ * mixed transform (x in data coordinates, y in axes coordinates), so the
+ * shaded bands are independent of the y-limits. {@code Axes} has no such
+ * mixed-transform support, so the same visual result is reproduced by
+ * explicitly fixing the y-limits and filling each contiguous
+ * {@code y &gt; threshold} run (extended to the interpolated crossing point)
+ * from {@code yMin} to {@code yMax} with {@link Axes#fillBetween}.
+ */
+public class SelectiveFillingHorizontalRegionsWholeAxesExample {
+
+    private static final double Y_MIN = -1.2, Y_MAX = 1.2;
+    private static final double THRESHOLD = 0.75;
+
+    /**
+     * Build and return the whole-axes selective-filling figure.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        double[] x = DataGenerator.arange(0.0, 4 * Math.PI, 0.01);
+        double[] y = DataGenerator.apply(x, Math::sin);
+
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+        ax.setXLim(x[0], x[x.length - 1]);
+        ax.setYLim(Y_MIN, Y_MAX);
+
+        for (double[] run : thresholdRuns(x, y, THRESHOLD)) {
+            double[] xs = {run[0], run[1]};
+            double[] lo = {Y_MIN, Y_MIN};
+            double[] hi = {Y_MAX, Y_MAX};
+            var fb = ax.fillBetween(xs, lo, hi);
+            fb.setColor(new Color(0x2CA02C));
+            fb.setAlpha(0.5f);
+        }
+
+        ax.plot(x, y).setColor(Color.BLACK);
+        ax.plot(new double[]{x[0], x[x.length - 1]}, new double[]{THRESHOLD, THRESHOLD})
+          .setColor(new Color(0x2CA02C));
+        ax.setTitle(&quot;Selective filling of horizontal regions across whole axes&quot;);
+
+        return fig;
+    }
+
+    /**
+     * Find contiguous x-ranges where {@code y[i] &gt; threshold}, each extended
+     * to the linearly-interpolated crossing x-position at its boundaries
+     * (unless the run touches the start/end of the data).
+     *
+     * @return list of {@code {xStart, xEnd}} pairs
+     */
+    private static java.util.List&lt;double[]&gt; thresholdRuns(double[] x, double[] y, double threshold) {
+        java.util.List&lt;double[]&gt; runs = new java.util.ArrayList&lt;&gt;();
+        int n = x.length;
+        int i = 0;
+        while (i &lt; n) {
+            if (y[i] &lt;= threshold) { i++; continue; }
+            int j = i;
+            while (j + 1 &lt; n &amp;&amp; y[j + 1] &gt; threshold) j++;
+
+            double xStart = (i &gt; 0) ? crossing(x, y, threshold, i - 1, i) : x[i];
+            double xEnd = (j + 1 &lt; n) ? crossing(x, y, threshold, j, j + 1) : x[j];
+            runs.add(new double[]{xStart, xEnd});
+
+            i = j + 1;
+        }
+        return runs;
+    }
+
+    /** Linearly interpolate the x-position where {@code y == threshold} between indices a and b. */
+    private static double crossing(double[] x, double[] y, double threshold, int a, int b) {
+        double da = y[a] - threshold;
+        double db = y[b] - threshold;
+        double t = da / (da - db);
+        return x[a] + t * (x[b] - x[a]);
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="selective_filling_horizontal_regions.html">← Selective filling of horizontal regions</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="span_regions.html">Shade Regions with fill_between →</a>
+  </div>
+</div>
+</body>
+</html>

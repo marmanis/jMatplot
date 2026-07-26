@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step Demo — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Step Demo</span>
+</div>
+<div class="container">
+  <h1>Step Demo</h1>
+  <div class="desc">Plot step functions with pre/mid/post alignment modes.</div>
+  <div class="tags"><span>line</span><span>step</span></div>
+  <div class="demo-box">
+    <img src="images/step_demo.jpg" alt="step_demo" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — StepDemoExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.Line2D;
+import com.marmanis.jMatplot.data.DataGenerator;
+import java.awt.Color;
+/**
+ * jMatplot equivalent of the matplotlib &quot;Step Demo&quot; gallery example.
+ *
+ * &lt;p&gt;See the full gallery at
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/step_demo.html&quot;&gt;
+ * step_demo.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Call {@link #createFigure()} to obtain a configured {@link Figure}
+ * that can be displayed with {@code fig.show()} or saved with
+ * {@code fig.savefig(path, width, height)}.
+ */
+public class StepDemoExample {
+
+    /**
+     * Build and return the step demo figure.
+     * Plots {@code sin(x/2) + 2} as a pre-step (hold-left) staircase.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        double[] x = DataGenerator.arange(14);
+        double[] y = DataGenerator.apply(x, v -&gt; Math.sin(v / 2));
+        // Expand into pre-step staircase: for each step hold value until next x
+        double[] xs = new double[x.length * 2 - 1];
+        double[] ys = new double[x.length * 2 - 1];
+        for (int i = 0; i &lt; x.length; i++) {
+            xs[i * 2] = x[i];
+            ys[i * 2] = y[i] + 2;
+            if (i &lt; x.length - 1) {
+                xs[i * 2 + 1] = x[i + 1];
+                ys[i * 2 + 1] = y[i] + 2;
+            }
+        }
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+        Line2D l = ax.plot(xs, ys);
+        l.setColor(new Color(0x1F77B4));
+        ax.setTitle(&quot;Step Demo (pre-step)&quot;);
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) {
+        createFigure().show();
+    }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="stem_plot.html">← Stem Plot</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="timeline.html">Timeline with Lines, Dates, and Text →</a>
+  </div>
+</div>
+</body>
+</html>

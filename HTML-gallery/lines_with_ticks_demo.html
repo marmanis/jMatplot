@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lines with a Ticked Patheffect — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Lines with a Ticked Patheffect</span>
+</div>
+<div class="container">
+  <h1>Lines with a Ticked Patheffect</h1>
+  <div class="desc">Add perpendicular tick marks along a line using TickedStroke.</div>
+  <div class="tags"><span>line</span><span>patheffect</span></div>
+  <div class="demo-box">
+    <img src="images/lines_with_ticks_demo.jpg" alt="lines_with_ticks_demo" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — LinesWithTicksDemoExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.TickedLine;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Lines with Ticks Demo&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/lines_with_ticks_demo.html&quot;&gt;
+ * lines_with_ticks_demo.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Demonstrates {@link TickedLine} — a line artist that draws small perpendicular
+ * tick marks at regular intervals along its length.  This is useful for
+ * distinguishing boundary curves on technical diagrams (e.g. geology cross-sections).
+ */
+public class LinesWithTicksDemoExample {
+
+    /**
+     * Build and return the ticked-lines demo figure.
+     *
+     * &lt;p&gt;Three ticked lines are plotted:
+     * &lt;ol&gt;
+     *   &lt;li&gt;A horizontal sine wave with ticks pointing upward.&lt;/li&gt;
+     *   &lt;li&gt;A diagonal line with ticks at 45°.&lt;/li&gt;
+     *   &lt;li&gt;A cosine curve with denser, shorter ticks.&lt;/li&gt;
+     * &lt;/ol&gt;
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+
+        double[] x = DataGenerator.linspace(0, 2 * Math.PI, 100);
+
+        // 1. Sine wave — ticks perpendicular to the line direction
+        double[] y1 = DataGenerator.apply(x, Math::sin);
+        TickedLine tl1 = ax.tickedLine(x, y1, 5, 8.0);
+        tl1.setColor(new Color(0x1F77B4));
+        tl1.setLineWidth(2f);
+        tl1.setLabel(&quot;sin(x)&quot;);
+
+        // 2. Offset sine (acts like a roughly diagonal line segment by segment)
+        double[] y2 = DataGenerator.apply(x, v -&gt; 0.5 * Math.sin(v) + 0.5);
+        TickedLine tl2 = ax.tickedLine(x, y2, 8, 6.0);
+        tl2.setColor(new Color(0xFF7F0E));
+        tl2.setLineWidth(2f);
+        tl2.setLabel(&quot;0.5·sin(x) + 0.5&quot;);
+
+        // 3. Cosine — shorter, denser ticks
+        double[] y3 = DataGenerator.apply(x, v -&gt; Math.cos(v) - 0.5);
+        TickedLine tl3 = ax.tickedLine(x, y3, 15, 4.0);
+        tl3.setColor(new Color(0x2CA02C));
+        tl3.setLineWidth(1.5f);
+        tl3.setLabel(&quot;cos(x) − 0.5&quot;);
+
+        ax.setXLim(0, 2 * Math.PI);
+        ax.setTitle(&quot;Lines with Ticks Demo&quot;);
+        ax.legend();
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="joinstyle.html">← JoinStyle</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="linestyles.html">Linestyles →</a>
+  </div>
+</div>
+</body>
+</html>

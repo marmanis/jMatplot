@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jMatplot Gallery — 3D Examples</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+header{background:#1a237e;color:white;padding:20px 40px}
+header h1{margin:0;font-size:26px}
+header p{margin:6px 0 0;opacity:.8;font-size:14px}
+.filter-bar{padding:16px 40px;background:#fff;border-bottom:1px solid #e0e0e0;display:flex;gap:10px;flex-wrap:wrap}
+.filter-bar button{background:#e3f2fd;color:#1565c0;border:none;padding:6px 14px;border-radius:14px;cursor:pointer;font-size:13px}
+.filter-bar button.active,.filter-bar button:hover{background:#1565c0;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;padding:30px 40px;max-width:1200px;margin:0 auto}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.card a{text-decoration:none;color:inherit;display:block}
+.card-thumb{padding:10px;background:#f9f9f9;border-bottom:1px solid #f0f0f0}
+.card-body{padding:10px 12px}
+.card-body h3{margin:0 0 4px;font-size:14px}
+.card-body p{margin:0;font-size:12px;color:#777;line-height:1.4;height:34px;overflow:hidden}
+.tags{margin-top:6px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:1px 7px;border-radius:8px;font-size:11px;margin-right:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>jMatplot Gallery</h1>
+  <p><a href="index.html" style="color: #c5cae9; text-decoration: none; font-weight: 600;">&larr; Back to Home</a></p>
+  <p style="margin-top: 10px; font-size: 16px;">3D Examples — 47 examples</p>
+</header>
+<div class="filter-bar">
+<button class="active" onclick="filterTag(this,'all')">All</button>
+<button onclick="filterTag(this,'line')">Line</button>
+<button onclick="filterTag(this,'scatter')">Scatter</button>
+<button onclick="filterTag(this,'surface')">Surface</button>
+<button onclick="filterTag(this,'wireframe')">Wireframe</button>
+<button onclick="filterTag(this,'voxels')">Voxels</button>
+<button onclick="filterTag(this,'contour')">Contour</button>
+<button onclick="filterTag(this,'bar')">Bar</button>
+<button onclick="filterTag(this,'other')">Other</button>
+</div>
+<div class="grid" id="gallery">
+
+<div class="card" data-tags="line basic">
+  <a href="plot2d_data_3d.html">
+    <div class="card-thumb"><canvas id="thumb0" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb0');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#d62728';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 40 - y * 30,
+              y: 80 - z * 8 + x * 10 + y * 10
+            };
+          };
+          
+          for(let i=0; i<150; i++) {
+            let theta = i * 0.15;
+            let x = Math.sin(theta);
+            let y = Math.cos(theta);
+            let z = i * 0.1;
+            let p = project(x, y, z);
+            if(i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Plot 2D Data on 3D Plot</h3>
+      <p>Project 2D data lines onto a specific plane in 3D.</p>
+      <div class="tags"><span>line</span><span>basic</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar">
+  <a href="bars3d.html">
+    <div class="card-thumb"><canvas id="thumb1" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb1');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 25 - y * 20,
+              y: 110 - z * 15 + x * 10 + y * 8
+            };
+          };
+          
+          const drawBar = (x, y, h, col) => {
+            let p0 = project(x, y, 0);
+            let p1 = project(x+0.6, y, 0);
+            let p2 = project(x+0.6, y+0.6, 0);
+            let p3 = project(x, y+0.6, 0);
+            
+            let t0 = project(x, y, h);
+            let t1 = project(x+0.6, y, h);
+            let t2 = project(x+0.6, y+0.6, h);
+            let t3 = project(x, y+0.6, h);
+            
+            // front left face
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y); ctx.lineTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(p1.x, p1.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            
+            // front right face
+            ctx.fillStyle = 'rgba(0,0,0,0.15)'; // shade
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(p2.x, p2.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            
+            // top face
+            ctx.fillStyle = 'rgba(255,255,255,0.2)'; // tint
+            ctx.beginPath();
+            ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          };
+          
+          ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+          drawBar(-1, -1, 2, '#2ca02c');
+          drawBar(0, -1, 3.5, '#2ca02c');
+          drawBar(-1, 0, 1.5, '#2ca02c');
+          drawBar(0, 0, 4.5, '#2ca02c');
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Bar Charts</h3>
+      <p>Standard 3D bar chart rendering with custom sizes.</p>
+      <div class="tags"><span>bar</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line basic">
+  <a href="axlim_clip.html">
+    <div class="card-thumb"><canvas id="thumb2" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb2');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#d62728';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 40 - y * 30,
+              y: 80 - z * 8 + x * 10 + y * 10
+            };
+          };
+          
+          for(let i=0; i<150; i++) {
+            let theta = i * 0.15;
+            let x = Math.sin(theta);
+            let y = Math.cos(theta);
+            let z = i * 0.1;
+            let p = project(x, y, z);
+            if(i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Clip Data to Limits</h3>
+      <p>Demonstrates clipping 3D coordinates to fit axes limits.</p>
+      <div class="tags"><span>line</span><span>basic</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar">
+  <a href="plane_bars3d.html">
+    <div class="card-thumb"><canvas id="thumb3" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb3');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 25 - y * 20,
+              y: 110 - z * 15 + x * 10 + y * 8
+            };
+          };
+          
+          const drawBar = (x, y, h, col) => {
+            let p0 = project(x, y, 0);
+            let p1 = project(x+0.6, y, 0);
+            let p2 = project(x+0.6, y+0.6, 0);
+            let p3 = project(x, y+0.6, 0);
+            
+            let t0 = project(x, y, h);
+            let t1 = project(x+0.6, y, h);
+            let t2 = project(x+0.6, y+0.6, h);
+            let t3 = project(x, y+0.6, h);
+            
+            // front left face
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y); ctx.lineTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(p1.x, p1.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            
+            // front right face
+            ctx.fillStyle = 'rgba(0,0,0,0.15)'; // shade
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(p2.x, p2.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            
+            // top face
+            ctx.fillStyle = 'rgba(255,255,255,0.2)'; // tint
+            ctx.beginPath();
+            ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          };
+          
+          ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+          drawBar(-1, -1, 2, '#2ca02c');
+          drawBar(0, -1, 3.5, '#2ca02c');
+          drawBar(-1, 0, 1.5, '#2ca02c');
+          drawBar(0, 0, 4.5, '#2ca02c');
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>2D Bar Graphs in Different Planes</h3>
+      <p>Project multiple sets of 2D bars onto flat planes.</p>
+      <div class="tags"><span>bar</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="box3d.html">
+    <div class="card-thumb"><canvas id="thumb4" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb4');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Box Surface Plot</h3>
+      <p>Shaded 3D surface plot representing a 3D box region.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="contour">
+  <a href="contour3d.html">
+    <div class="card-thumb"><canvas id="thumb5" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb5');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Plot Contour Curves in 3D</h3>
+      <p>Draw concentric contour rings at discrete heights.</p>
+      <div class="tags"><span>contour</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="contour">
+  <a href="contour3d_ribbons.html">
+    <div class="card-thumb"><canvas id="thumb6" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb6');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Plot Contour Curves (Ribbons)</h3>
+      <p>Ribbon-like stacked contour curves in 3D space.</p>
+      <div class="tags"><span>contour</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="contour">
+  <a href="contour3d_profiles.html">
+    <div class="card-thumb"><canvas id="thumb7" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb7');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Project Contour Profiles</h3>
+      <p>Project contour lines onto back-pane walls.</p>
+      <div class="tags"><span>contour</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="contour">
+  <a href="contourf3d.html">
+    <div class="card-thumb"><canvas id="thumb8" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb8');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Filled Contours</h3>
+      <p>Flat filled contour bands in 3D coordinates.</p>
+      <div class="tags"><span>contour</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="contour">
+  <a href="contourf3d_profiles.html">
+    <div class="card-thumb"><canvas id="thumb9" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb9');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Project Filled Contour Profiles</h3>
+      <p>Project filled contour bands onto back planes.</p>
+      <div class="tags"><span>contour</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="custom_shaded_3d_surface.html">
+    <div class="card-thumb"><canvas id="thumb10" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb10');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Custom Hillshading in 3D Surface</h3>
+      <p>3D surface mesh with custom lighting/hillshading.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="errorbar3d.html">
+    <div class="card-thumb"><canvas id="thumb11" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb11');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Errorbars</h3>
+      <p>Vertical and horizontal error bars on a 3D scatter/line.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="fillbetween3d.html">
+    <div class="card-thumb"><canvas id="thumb12" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb12');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Fill Between 3D Lines</h3>
+      <p>Fill the space between two 3D curves.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="fillunder3d.html">
+    <div class="card-thumb"><canvas id="thumb13" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb13');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Fill Under 3D Line Graphs</h3>
+      <p>Drop-lines filling the area below a 3D path.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar">
+  <a href="hist3d.html">
+    <div class="card-thumb"><canvas id="thumb14" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb14');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 25 - y * 20,
+              y: 110 - z * 15 + x * 10 + y * 8
+            };
+          };
+          
+          const drawBar = (x, y, h, col) => {
+            let p0 = project(x, y, 0);
+            let p1 = project(x+0.6, y, 0);
+            let p2 = project(x+0.6, y+0.6, 0);
+            let p3 = project(x, y+0.6, 0);
+            
+            let t0 = project(x, y, h);
+            let t1 = project(x+0.6, y, h);
+            let t2 = project(x+0.6, y+0.6, h);
+            let t3 = project(x, y+0.6, h);
+            
+            // front left face
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y); ctx.lineTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(p1.x, p1.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            
+            // front right face
+            ctx.fillStyle = 'rgba(0,0,0,0.15)'; // shade
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(p2.x, p2.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            
+            // top face
+            ctx.fillStyle = 'rgba(255,255,255,0.2)'; // tint
+            ctx.beginPath();
+            ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t3.x, t3.y);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          };
+          
+          ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+          drawBar(-1, -1, 2, '#2ca02c');
+          drawBar(0, -1, 3.5, '#2ca02c');
+          drawBar(-1, 0, 1.5, '#2ca02c');
+          drawBar(0, 0, 4.5, '#2ca02c');
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Histogram of 2D Data</h3>
+      <p>A 3D bar representation of 2D data distribution.</p>
+      <div class="tags"><span>bar</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="imshow3d.html">
+    <div class="card-thumb"><canvas id="thumb15" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb15');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>2D Images in 3D</h3>
+      <p>Project a flat 2D image onto a 3D coordinate space.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="intersecting_planes.html">
+    <div class="card-thumb"><canvas id="thumb16" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb16');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Intersecting Planes</h3>
+      <p>Renders two intersecting semi-transparent planes.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line basic">
+  <a href="lines3d.html">
+    <div class="card-thumb"><canvas id="thumb17" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb17');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#d62728';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 40 - y * 30,
+              y: 80 - z * 8 + x * 10 + y * 10
+            };
+          };
+          
+          for(let i=0; i<150; i++) {
+            let theta = i * 0.15;
+            let x = Math.sin(theta);
+            let y = Math.cos(theta);
+            let z = i * 0.1;
+            let p = project(x, y, z);
+            if(i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Parametric Curve</h3>
+      <p>Draw a 3D spiral curve using Line3D.</p>
+      <div class="tags"><span>line</span><span>basic</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line basic">
+  <a href="lorenz_attractor.html">
+    <div class="card-thumb"><canvas id="thumb18" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb18');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#d62728';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 40 - y * 30,
+              y: 80 - z * 8 + x * 10 + y * 10
+            };
+          };
+          
+          for(let i=0; i<150; i++) {
+            let theta = i * 0.15;
+            let x = Math.sin(theta);
+            let y = Math.cos(theta);
+            let z = i * 0.1;
+            let p = project(x, y, z);
+            if(i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Lorenz Attractor</h3>
+      <p>Visualizes the famous chaotic Lorenz system in 3D.</p>
+      <div class="tags"><span>line</span><span>basic</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="mixed_subplots.html">
+    <div class="card-thumb"><canvas id="thumb19" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb19');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Mixed Subplots</h3>
+      <p>Combines a 2D subplot and a 3D subplot in one figure.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="offset3d.html">
+    <div class="card-thumb"><canvas id="thumb20" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb20');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Automatic Text Offsetting</h3>
+      <p>Offset labels dynamically to prevent overlaps.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="pathpatch3d.html">
+    <div class="card-thumb"><canvas id="thumb21" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb21');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Draw Flat Objects in 3D Plot</h3>
+      <p>Places 2D polygons/patches inside a 3D coordinate space.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="polys3d.html">
+    <div class="card-thumb"><canvas id="thumb22" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb22');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Generate 3D Polygons</h3>
+      <p>Draws stacked 3D polygonal rings.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="projections3d.html">
+    <div class="card-thumb"><canvas id="thumb23" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb23');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Projections</h3>
+      <p>Compares perspective and orthographic camera views.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="quiver3d.html">
+    <div class="card-thumb"><canvas id="thumb24" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb24');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Quiver Plot</h3>
+      <p>Plots directional vector field arrows in 3D.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="rotate_axes3d.html">
+    <div class="card-thumb"><canvas id="thumb25" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb25');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Rotating a 3D Plot</h3>
+      <p>Adjusts view angles using azimuth and elevation.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="scales3d.html">
+    <div class="card-thumb"><canvas id="thumb26" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb26');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Scales on 3D Plot</h3>
+      <p>Demonstrates scale transforms on 3D coordinate axes.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="scatter">
+  <a href="scatter3d.html">
+    <div class="card-thumb"><canvas id="thumb27" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb27');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 50 - y * 40,
+              y: 70 - z * 30 + x * 15 + y * 12,
+              depth: z
+            };
+          };
+          
+          let points = [];
+          // Random deterministic coordinates
+          let seed = 42;
+          const rng = () => {
+            let x = Math.sin(seed++) * 10000;
+            return x - Math.floor(x);
+          };
+          
+          for(let i=0; i<30; i++) {
+            let x = rng() * 2 - 1;
+            let y = rng() * 2 - 1;
+            let z = rng() * 2 - 1;
+            points.push(project(x, y, z));
+          }
+          points.sort((a,b) => a.depth - b.depth);
+          
+          for(let p of points) {
+            ctx.fillStyle = `rgba(31, 119, 180, ${0.3 + (p.depth+1)/2 * 0.7})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3 + (p.depth+1)*3, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Scatterplot</h3>
+      <p>A cloud of point markers scattered in 3D space.</p>
+      <div class="tags"><span>scatter</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="stem3d.html">
+    <div class="card-thumb"><canvas id="thumb28" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb28');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Stem Plot</h3>
+      <p>Draws vertical stems with top markers.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="subplot3d.html">
+    <div class="card-thumb"><canvas id="thumb29" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb29');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Subplots containing 3D plots</h3>
+      <p>Layout featuring multiple 3D axes side by side.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="surface3d.html">
+    <div class="card-thumb"><canvas id="thumb30" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb30');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Surface (Colormap)</h3>
+      <p>Shaded 3D surface grid mapped with viridis colormap.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="surface3d_color.html">
+    <div class="card-thumb"><canvas id="thumb31" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb31');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Surface (Solid Color)</h3>
+      <p>Renders a surface mesh using a solid material color.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="surface3d_checkerboard.html">
+    <div class="card-thumb"><canvas id="thumb32" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb32');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Surface (Checkerboard)</h3>
+      <p>Surface shaded with an alternating checkerboard pattern.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="surface3d_radial.html">
+    <div class="card-thumb"><canvas id="thumb33" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb33');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Surface (Polar Coordinates)</h3>
+      <p>A surface mapped using radial/polar coordinate meshes.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="text3d.html">
+    <div class="card-thumb"><canvas id="thumb34" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb34');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Text Annotations in 3D</h3>
+      <p>Placing text labels at arbitrary 3D coordinates.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="contour">
+  <a href="tricontour3d.html">
+    <div class="card-thumb"><canvas id="thumb35" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb35');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Triangular 3D Contour Plot</h3>
+      <p>Contours on unstructured triangular grids.</p>
+      <div class="tags"><span>contour</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="contour">
+  <a href="tricontourf3d.html">
+    <div class="card-thumb"><canvas id="thumb36" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb36');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Triangular 3D Filled Contour Plot</h3>
+      <p>Filled contours on unstructured triangular grids.</p>
+      <div class="tags"><span>contour</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="trisurf3d.html">
+    <div class="card-thumb"><canvas id="thumb37" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb37');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Triangular 3D Surfaces</h3>
+      <p>Surfaces defined by unstructured triangular grids.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="surface">
+  <a href="trisurf3d_color.html">
+    <div class="card-thumb"><canvas id="thumb38" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb38');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>More Triangular 3D Surfaces</h3>
+      <p>Triangular surfaces with varying colormaps.</p>
+      <div class="tags"><span>surface</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="other">
+  <a href="view_planes3d.html">
+    <div class="card-thumb"><canvas id="thumb39" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb39');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle='#777'; ctx.lineWidth=1.5;
+          // Z axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(100, 30); ctx.stroke();
+          // X axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(40, 130); ctx.stroke();
+          // Y axis
+          ctx.beginPath(); ctx.moveTo(100, 110); ctx.lineTo(160, 130); ctx.stroke();
+          
+          ctx.fillStyle='#2ca02c'; ctx.font='10px sans-serif';
+          ctx.fillText('Z', 105, 35);
+          ctx.fillText('X', 30, 135);
+          ctx.fillText('Y', 165, 135);
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Primary 3D View Planes</h3>
+      <p>Views the 3D scene from the primary X, Y, and Z planes.</p>
+      <div class="tags"><span>other</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="voxels">
+  <a href="voxels.html">
+    <div class="card-thumb"><canvas id="thumb40" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb40');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          // Draw isometric voxel cubes
+          const drawCube = (x, y, z, size, color) => {
+            const px = 100 + x * 25 - y * 25;
+            const py = 75 - z * 25 + x * 12 + y * 12;
+            
+            // Top face
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(px, py - size);
+            ctx.lineTo(px + size * 2, py - size/2);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px - size * 2, py - size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.stroke();
+            
+            // Left face
+            ctx.fillStyle = shadeColor(color, -20);
+            ctx.beginPath();
+            ctx.moveTo(px - size * 2, py - size/2);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px, py + size);
+            ctx.lineTo(px - size * 2, py + size - size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Right face
+            ctx.fillStyle = shadeColor(color, -40);
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + size * 2, py - size/2);
+            ctx.lineTo(px + size * 2, py + size - size/2);
+            ctx.lineTo(px, py + size);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          };
+          const shadeColor = (col, percent) => {
+            let num = parseInt(col.replace("#",""),16), amt = Math.round(2.55 * percent),
+                R = (num >> 16) + amt, G = (num >> 8 & 0x00FF) + amt, B = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R<255?R<0?0:R:255)*0x10000 + (G<255?G<0?0:G:255)*0x100 + (B<255?B<0?0:B:255)).toString(16).slice(1);
+          };
+          
+          drawCube(-1, 0, 0, 10, '#3a80b6');
+          drawCube(0, 0, 0, 10, '#1565c0');
+          drawCube(0, -1, 1, 10, '#8abcde');
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Voxel Plot</h3>
+      <p>Volumetric cubes drawn in 3D space.</p>
+      <div class="tags"><span>voxels</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="voxels">
+  <a href="voxels_numpy_logo.html">
+    <div class="card-thumb"><canvas id="thumb41" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb41');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          // Draw isometric voxel cubes
+          const drawCube = (x, y, z, size, color) => {
+            const px = 100 + x * 25 - y * 25;
+            const py = 75 - z * 25 + x * 12 + y * 12;
+            
+            // Top face
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(px, py - size);
+            ctx.lineTo(px + size * 2, py - size/2);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px - size * 2, py - size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.stroke();
+            
+            // Left face
+            ctx.fillStyle = shadeColor(color, -20);
+            ctx.beginPath();
+            ctx.moveTo(px - size * 2, py - size/2);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px, py + size);
+            ctx.lineTo(px - size * 2, py + size - size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Right face
+            ctx.fillStyle = shadeColor(color, -40);
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + size * 2, py - size/2);
+            ctx.lineTo(px + size * 2, py + size - size/2);
+            ctx.lineTo(px, py + size);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          };
+          const shadeColor = (col, percent) => {
+            let num = parseInt(col.replace("#",""),16), amt = Math.round(2.55 * percent),
+                R = (num >> 16) + amt, G = (num >> 8 & 0x00FF) + amt, B = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R<255?R<0?0:R:255)*0x10000 + (G<255?G<0?0:G:255)*0x100 + (B<255?B<0?0:B:255)).toString(16).slice(1);
+          };
+          
+          drawCube(-1, 0, 0, 10, '#3a80b6');
+          drawCube(0, 0, 0, 10, '#1565c0');
+          drawCube(0, -1, 1, 10, '#8abcde');
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>NumPy Logo Voxels</h3>
+      <p>Renders voxel blocks matching the NumPy logo.</p>
+      <div class="tags"><span>voxels</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="voxels">
+  <a href="voxels_rgb.html">
+    <div class="card-thumb"><canvas id="thumb42" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb42');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          // Draw isometric voxel cubes
+          const drawCube = (x, y, z, size, color) => {
+            const px = 100 + x * 25 - y * 25;
+            const py = 75 - z * 25 + x * 12 + y * 12;
+            
+            // Top face
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(px, py - size);
+            ctx.lineTo(px + size * 2, py - size/2);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px - size * 2, py - size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.stroke();
+            
+            // Left face
+            ctx.fillStyle = shadeColor(color, -20);
+            ctx.beginPath();
+            ctx.moveTo(px - size * 2, py - size/2);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px, py + size);
+            ctx.lineTo(px - size * 2, py + size - size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Right face
+            ctx.fillStyle = shadeColor(color, -40);
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + size * 2, py - size/2);
+            ctx.lineTo(px + size * 2, py + size - size/2);
+            ctx.lineTo(px, py + size);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          };
+          const shadeColor = (col, percent) => {
+            let num = parseInt(col.replace("#",""),16), amt = Math.round(2.55 * percent),
+                R = (num >> 16) + amt, G = (num >> 8 & 0x00FF) + amt, B = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R<255?R<0?0:R:255)*0x10000 + (G<255?G<0?0:G:255)*0x100 + (B<255?B<0?0:B:255)).toString(16).slice(1);
+          };
+          
+          drawCube(-1, 0, 0, 10, '#3a80b6');
+          drawCube(0, 0, 0, 10, '#1565c0');
+          drawCube(0, -1, 1, 10, '#8abcde');
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>RGB Voxels</h3>
+      <p>3D voxel grid where each cube has a custom color.</p>
+      <div class="tags"><span>voxels</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="voxels">
+  <a href="voxels_torus.html">
+    <div class="card-thumb"><canvas id="thumb43" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb43');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          // Draw isometric voxel cubes
+          const drawCube = (x, y, z, size, color) => {
+            const px = 100 + x * 25 - y * 25;
+            const py = 75 - z * 25 + x * 12 + y * 12;
+            
+            // Top face
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(px, py - size);
+            ctx.lineTo(px + size * 2, py - size/2);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px - size * 2, py - size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.stroke();
+            
+            // Left face
+            ctx.fillStyle = shadeColor(color, -20);
+            ctx.beginPath();
+            ctx.moveTo(px - size * 2, py - size/2);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px, py + size);
+            ctx.lineTo(px - size * 2, py + size - size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Right face
+            ctx.fillStyle = shadeColor(color, -40);
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + size * 2, py - size/2);
+            ctx.lineTo(px + size * 2, py + size - size/2);
+            ctx.lineTo(px, py + size);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          };
+          const shadeColor = (col, percent) => {
+            let num = parseInt(col.replace("#",""),16), amt = Math.round(2.55 * percent),
+                R = (num >> 16) + amt, G = (num >> 8 & 0x00FF) + amt, B = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R<255?R<0?0:R:255)*0x10000 + (G<255?G<0?0:G:255)*0x100 + (B<255?B<0?0:B:255)).toString(16).slice(1);
+          };
+          
+          drawCube(-1, 0, 0, 10, '#3a80b6');
+          drawCube(0, 0, 0, 10, '#1565c0');
+          drawCube(0, -1, 1, 10, '#8abcde');
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Voxels in Cylindrical Coordinates</h3>
+      <p>Voxel torus shape matching cylindrical coordinates.</p>
+      <div class="tags"><span>voxels</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="wireframe">
+  <a href="wireframe3d.html">
+    <div class="card-thumb"><canvas id="thumb44" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb44');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Wireframe Plot</h3>
+      <p>Displays a grid mesh using lines without solid faces.</p>
+      <div class="tags"><span>wireframe</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="wireframe">
+  <a href="wireframe3d_animation.html">
+    <div class="card-thumb"><canvas id="thumb45" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb45');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>Animate a 3D Wireframe Plot</h3>
+      <p>Static frame representing animated wireframe meshes.</p>
+      <div class="tags"><span>wireframe</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="wireframe">
+  <a href="wireframe3d_zerostride.html">
+    <div class="card-thumb"><canvas id="thumb46" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+
+        (function(){
+          const c=document.getElementById('thumb46');
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+          
+          ctx.strokeStyle = '#1565c0';
+          ctx.lineWidth = 1;
+          const project = (x, y, z) => {
+            return {
+              x: 100 + x * 15 - y * 15,
+              y: 70 - z * 20 + x * 8 + y * 8
+            };
+          };
+          
+          // Draw grid lines
+          for(let i = -3; i <= 3; i++) {
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(i*i + j*j));
+              let p = project(i, j, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+            
+            ctx.beginPath();
+            for(let j = -3; j <= 3; j++) {
+              let z = Math.sin(Math.sqrt(j*j + i*i));
+              let p = project(j, i, z);
+              if(j === -3) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+          }
+        })();
+        
+</script></div>
+    <div class="card-body">
+      <h3>3D Wireframe in One Direction</h3>
+      <p>A wireframe drawn in only one coordinate direction.</p>
+      <div class="tags"><span>wireframe</span></div>
+    </div>
+  </a>
+</div>
+</div>
+
+<script>
+function filterTag(btn, tag) {
+  document.querySelectorAll('.filter-bar button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#gallery .card').forEach(card => {
+    const tags = card.getAttribute('data-tags').split(' ');
+    if (tag === 'all' || tags.includes(tag) || (tag === 'other' && !tags.some(t => ['line','scatter','surface','wireframe','voxels','contour','bar'].includes(t)))) {
+      card.style.display = 'block';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>

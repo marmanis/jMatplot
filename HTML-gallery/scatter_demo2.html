@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scatter Demo — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Scatter Demo</span>
+</div>
+<div class="container">
+  <h1>Scatter Demo</h1>
+  <div class="desc">Scatter with variable marker size and color.</div>
+  <div class="tags"><span>scatter</span></div>
+  <div class="demo-box">
+    <img src="images/scatter_demo2.jpg" alt="scatter_demo2" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — ScatterDemo2Example.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.Scatter;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+import java.util.Random;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Scatter Demo 2&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/scatter_demo2.html&quot;&gt;
+ * scatter_demo2.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Demonstrates per-point sizes and colours on a scatter plot.  Points are
+ * drawn from two bivariate normal distributions (representing two stocks),
+ * sized proportionally to a random &quot;volume&quot; value and coloured by group.
+ */
+public class ScatterDemo2Example {
+
+    /**
+     * Build and return the scatter demo 2 figure.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        Random rng = new Random(19680801L);
+        int n = 100;
+
+        // Group A: centre (0.5, 0.5)
+        double[] xA = new double[n], yA = new double[n], sA = new double[n];
+        for (int i = 0; i &lt; n; i++) {
+            xA[i] = 0.5 + rng.nextGaussian() * 0.15;
+            yA[i] = 0.5 + rng.nextGaussian() * 0.15;
+            sA[i] = 20 + rng.nextDouble() * 200;
+        }
+
+        // Group B: centre (1.5, 1.0)
+        double[] xB = new double[n], yB = new double[n], sB = new double[n];
+        for (int i = 0; i &lt; n; i++) {
+            xB[i] = 1.5 + rng.nextGaussian() * 0.2;
+            yB[i] = 1.0 + rng.nextGaussian() * 0.2;
+            sB[i] = 20 + rng.nextDouble() * 200;
+        }
+
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+
+        Scatter scA = ax.scatter(xA, yA, sA,
+                new Color[]{new Color(0x1F, 0x77, 0xB4, 120)});
+        scA.setLabel(&quot;Group A&quot;);
+
+        Scatter scB = ax.scatter(xB, yB, sB,
+                new Color[]{new Color(0xFF, 0x7F, 0x0E, 120)});
+        scB.setLabel(&quot;Group B&quot;);
+
+        ax.setTitle(&quot;Scatter Demo 2 — per-point size and colour&quot;);
+        ax.setXLabel(&quot;x&quot;);
+        ax.setYLabel(&quot;y&quot;);
+        ax.legend();
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="masked_demo.html">← Plotting Masked and NaN Values</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="scatter_masked.html">Scatter Masked →</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bar Label Demo — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Bar Label Demo</span>
+</div>
+<div class="container">
+  <h1>Bar Label Demo</h1>
+  <div class="desc">Annotate bars with values using bar_label().</div>
+  <div class="tags"><span>bar</span><span>labels</span></div>
+  <div class="demo-box">
+    <img src="images/bar_label_demo.jpg" alt="bar_label_demo" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — BarLabelDemoExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Bar;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Bar Label Demo&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/bar_label_demo.html&quot;&gt;
+ * bar_label_demo.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Demonstrates adding numeric labels at the top of each bar using
+ * {@link Axes#text}.  Three bar groups show results for three test conditions.
+ */
+public class BarLabelDemoExample {
+
+    /**
+     * Build and return the bar-label demo figure.
+     *
+     * &lt;p&gt;Two grouped bars (group A and B) per category are drawn side by side.
+     * The height of each bar is annotated with its value above the bar top.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        String[] categories = {&quot;Cat 1&quot;, &quot;Cat 2&quot;, &quot;Cat 3&quot;, &quot;Cat 4&quot;, &quot;Cat 5&quot;};
+        double[] groupA = {35, 30, 25, 40, 45};
+        double[] groupB = {45, 40, 30, 25, 35};
+        double w = 0.35;
+        double[] x = DataGenerator.arange(categories.length);
+
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+
+        Bar bA = ax.bar(DataGenerator.add(x, -w / 2), groupA, w);
+        bA.setColor(new Color(0x4C72B0));
+
+        Bar bB = ax.bar(DataGenerator.add(x, w / 2), groupB, w);
+        bB.setColor(new Color(0xDD8452));
+
+        // Add value labels above each bar
+        for (int i = 0; i &lt; groupA.length; i++) {
+            ax.text(x[i] - w / 2, groupA[i] + 0.5,
+                    String.valueOf((int) groupA[i]));
+            ax.text(x[i] + w / 2, groupB[i] + 0.5,
+                    String.valueOf((int) groupB[i]));
+        }
+
+        ax.setXTickLabels(x, categories);
+        ax.setYLim(0, 55);
+        ax.setTitle(&quot;Bar Label Demo&quot;);
+        ax.setYLabel(&quot;Score&quot;);
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="bar_colors.html">← Bar Color Demo</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="broken_barh.html">Broken Horizontal Bars →</a>
+  </div>
+</div>
+</body>
+</html>

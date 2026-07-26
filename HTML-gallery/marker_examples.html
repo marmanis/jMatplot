@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marker examples — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Marker examples</span>
+</div>
+<div class="container">
+  <h1>Marker examples</h1>
+  <div class="desc">Several ways to specify markers in a scatter plot: built-in shapes, a symbol-like glyph, a custom polygon path, and regular/star/asterisk polygons addressed by side count.</div>
+  <div class="tags"><span>scatter</span><span>markers</span></div>
+  <div class="demo-box">
+    <img src="images/marker_examples.jpg" alt="marker_examples" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — MarkerExamplesExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Colormap;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Marker examples&quot; gallery example.
+ *
+ * &lt;p&gt;See the full gallery at
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/scatter_star_poly.html&quot;&gt;
+ * scatter_star_poly.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Demonstrates several ways of specifying markers in a scatter plot — a
+ * built-in shape code, a symbol-like glyph, a custom polygon outline, and
+ * regular/star/asterisk polygons addressed by side count — against a 2×3
+ * grid of panels, each coloring its ten random points by {@code z =
+ * sqrt(x^2 + y^2)} via the viridis colormap.
+ *
+ * &lt;p&gt;{@code Scatter} only understands a small fixed set of marker codes (see
+ * {@code SwingBackend#drawMarker}), so the custom shapes here (triangle,
+ * polygon outline, pentagon, star, asterisk) are drawn manually as per-point
+ * {@link Axes#fill} polygons / {@link Axes#plot} spokes rather than through
+ * {@code Scatter}. The TeX symbol panel (&amp;#9827;) is approximated with the
+ * Unicode glyph directly, since jMatplot has no TeX marker renderer.
+ */
+public class MarkerExamplesExample {
+
+    /**
+     * Build and return the marker-examples figure.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        double[] x = DataGenerator.uniformRandom(19680801L, 0, 1, 10);
+        double[] y = DataGenerator.uniformRandom(19680802L, 0, 1, 10);
+        double[] z = new double[x.length];
+        for (int i = 0; i &lt; x.length; i++) z[i] = Math.sqrt(x[i] * x[i] + y[i] * y[i]);
+
+        Colormap viridis = Colormap.viridis();
+        Color[] colors = new Color[x.length];
+        for (int i = 0; i &lt; x.length; i++) colors[i] = viridis.getColor(z[i] / Math.sqrt(2));
+
+        Figure fig = new Figure();
+        int cols = 3, rows = 2;
+        double padX = 0.04, padY = 0.08;
+        double cellW = (1.0 - padX * (cols + 1)) / cols;
+        double cellH = (1.0 - padY * (rows + 1)) / rows;
+
+        String[] titles = {
+            &quot;marker=&#x27;&gt;&#x27;&quot;, &quot;marker=r&#x27;$\\clubsuit$&#x27;&quot;, &quot;marker=verts&quot;,
+            &quot;marker=(5, 0)&quot;, &quot;marker=(5, 1)&quot;, &quot;marker=(5, 2)&quot;
+        };
+
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                int panel = r * cols + c;
+                double left   = padX + c * (cellW + padX);
+                double bottom = padY + (rows - 1 - r) * (cellH + padY);
+                Axes ax = fig.addAxes(left, bottom, cellW, cellH);
+                ax.setXLim(-0.1, 1.1);
+                ax.setYLim(-0.1, 1.1);
+                ax.setTitle(titles[panel]);
+                ax.setXTickLabelsVisible(false);
+                ax.setYTickLabelsVisible(false);
+
+                double r2 = 0.05;
+                for (int i = 0; i &lt; x.length; i++) {
+                    switch (panel) {
+                        case 0: // marker=&#x27;&gt;&#x27; -- right-pointing triangle
+                            drawPolygon(ax, regularPolygon(x[i], y[i], r2, 3, 0), colors[i]);
+                            break;
+                        case 1: // marker=r&#x27;$\clubsuit$&#x27; -- TeX glyph approximated with Unicode
+                            ax.text(x[i] - 0.02, y[i] - 0.02, &quot;♣&quot;).setColor(colors[i]);
+                            break;
+                        case 2: // marker=verts -- custom triangular path
+                            drawPolygon(ax, customVerts(x[i], y[i], r2), colors[i]);
+                            break;
+                        case 3: // marker=(5, 0) -- regular pentagon
+                            drawPolygon(ax, regularPolygon(x[i], y[i], r2, 5, 90), colors[i]);
+                            break;
+                        case 4: // marker=(5, 1) -- regular 5-pointed star
+                            drawPolygon(ax, starPolygon(x[i], y[i], r2, r2 * 0.382, 5, 90), colors[i]);
+                            break;
+                        case 5: // marker=(5, 2) -- regular 5-pointed asterisk (open spokes)
+                            drawAsterisk(ax, x[i], y[i], r2, 5, 90, colors[i]);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }
+        return fig;
+    }
+
+    /** Fill a closed polygon given as parallel {@code {xs, ys}} vertex arrays. */
+    private static void drawPolygon(Axes ax, double[][] verts, Color color) {
+        ax.fill(verts[0], verts[1]).setFaceColor(color).setEdgeColor(null);
+    }
+
+    /**
+     * Vertices of a regular {@code n}-sided polygon centered at {@code (cx, cy)}
+     * with circumradius {@code r}, with the first vertex at {@code startAngleDeg}
+     * (measured counter-clockwise from the positive x-axis).
+     */
+    private static double[][] regularPolygon(double cx, double cy, double r, int n, double startAngleDeg) {
+        double[] xs = new double[n];
+        double[] ys = new double[n];
+        for (int i = 0; i &lt; n; i++) {
+            double theta = Math.toRadians(startAngleDeg + 360.0 * i / n);
+            xs[i] = cx + r * Math.cos(theta);
+            ys[i] = cy + r * Math.sin(theta);
+        }
+        return new double[][]{xs, ys};
+    }
+
+    /**
+     * Vertices of a regular {@code n}-pointed star outline centered at
+     * {@code (cx, cy)}, alternating between {@code rOuter} (points) and
+     * {@code rInner} (inner notches), with the first outer point at
+     * {@code startAngleDeg}.
+     */
+    private static double[][] starPolygon(double cx, double cy, double rOuter, double rInner,
+                                           int n, double startAngleDeg) {
+        double[] xs = new double[2 * n];
+        double[] ys = new double[2 * n];
+        for (int i = 0; i &lt; 2 * n; i++) {
+            double theta = Math.toRadians(startAngleDeg + 180.0 * i / n);
+            double r = (i % 2 == 0) ? rOuter : rInner;
+            xs[i] = cx + r * Math.cos(theta);
+            ys[i] = cy + r * Math.sin(theta);
+        }
+        return new double[][]{xs, ys};
+    }
+
+    /** A small triangular &quot;custom path&quot; marker, matching mpl&#x27;s {@code verts} example. */
+    private static double[][] customVerts(double cx, double cy, double r) {
+        return new double[][]{
+            {cx - r, cy - r, cx + r, cx - r},
+            {cy - r, cy + r, cy - r, cy - r}
+        };
+    }
+
+    /** Draw an {@code n}-spoke open asterisk centered at {@code (cx, cy)}. */
+    private static void drawAsterisk(Axes ax, double cx, double cy, double r, int n,
+                                      double startAngleDeg, Color color) {
+        for (int i = 0; i &lt; n; i++) {
+            double theta = Math.toRadians(startAngleDeg + 360.0 * i / n);
+            double tipX = cx + r * Math.cos(theta);
+            double tipY = cy + r * Math.sin(theta);
+            ax.plot(new double[]{cx, tipX}, new double[]{cy, tipY}).setColor(color);
+        }
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="linestyles.html">← Linestyles</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="marker_reference.html">Marker Reference →</a>
+  </div>
+</div>
+</body>
+</html>

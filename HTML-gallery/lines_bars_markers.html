@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jMatplot Gallery — Lines, Bars and Markers</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+header{background:#1a237e;color:white;padding:20px 40px}
+header h1{margin:0;font-size:26px}
+header p{margin:6px 0 0;opacity:.8;font-size:14px}
+.filter-bar{padding:16px 40px;background:#fff;border-bottom:1px solid #e0e0e0;display:flex;gap:10px;flex-wrap:wrap}
+.filter-bar button{background:#e3f2fd;color:#1565c0;border:none;padding:6px 14px;border-radius:14px;cursor:pointer;font-size:13px}
+.filter-bar button.active,.filter-bar button:hover{background:#1565c0;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;padding:30px 40px;max-width:1200px;margin:0 auto}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;transition:box-shadow .2s}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.card a{text-decoration:none;color:inherit;display:block}
+.card-thumb{padding:10px;background:#f9f9f9;border-bottom:1px solid #f0f0f0}
+.card-body{padding:10px 12px}
+.card-body h3{margin:0 0 4px;font-size:14px}
+.card-body p{margin:0;font-size:12px;color:#777;line-height:1.4}
+.tags{margin-top:6px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:1px 7px;border-radius:8px;font-size:11px;margin-right:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>jMatplot Gallery</h1><p><a href="index.html" style="color: #c5cae9; text-decoration: none; font-weight: 600;">&larr; Back to Home</a></p>
+  <p>Lines, Bars and Markers — 49 examples</p>
+</header>
+<div class="filter-bar">
+<button class="active" onclick="filterTag(this,'all')">All</button>
+<button onclick="filterTag(this,'alpha')">Alpha</button>
+<button onclick="filterTag(this,'bar')">Bar</button>
+<button onclick="filterTag(this,'basic')">Basic</button>
+<button onclick="filterTag(this,'categorical')">Categorical</button>
+<button onclick="filterTag(this,'color')">Color</button>
+<button onclick="filterTag(this,'events')">Events</button>
+<button onclick="filterTag(this,'fill')">Fill</button>
+<button onclick="filterTag(this,'grouped')">Grouped</button>
+<button onclick="filterTag(this,'histogram')">Histogram</button>
+<button onclick="filterTag(this,'horizontal')">Horizontal</button>
+<button onclick="filterTag(this,'labels')">Labels</button>
+<button onclick="filterTag(this,'layout')">Layout</button>
+<button onclick="filterTag(this,'legend')">Legend</button>
+<button onclick="filterTag(this,'line')">Line</button>
+<button onclick="filterTag(this,'markers')">Markers</button>
+<button onclick="filterTag(this,'masked')">Masked</button>
+<button onclick="filterTag(this,'patheffect')">Patheffect</button>
+<button onclick="filterTag(this,'polygon')">Polygon</button>
+<button onclick="filterTag(this,'reference')">Reference</button>
+<button onclick="filterTag(this,'scatter')">Scatter</button>
+<button onclick="filterTag(this,'signal')">Signal</button>
+<button onclick="filterTag(this,'spectrum')">Spectrum</button>
+<button onclick="filterTag(this,'stacked')">Stacked</button>
+<button onclick="filterTag(this,'stairs')">Stairs</button>
+<button onclick="filterTag(this,'stem')">Stem</button>
+<button onclick="filterTag(this,'step')">Step</button>
+<button onclick="filterTag(this,'style')">Style</button>
+<button onclick="filterTag(this,'text')">Text</button>
+</div>
+<div class="grid" id="gallery">
+
+<div class="card" data-tags="bar color">
+  <a href="gradient_bar.html">
+    <div class="card-thumb"><canvas id="thumb15" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb15');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const vals=[0.6,0.4,0.75,0.5,0.65], bw=45, gap=62;
+  for(let i=0;i<5;i++){
+    const x=pad+i*gap, bh=vals[i]*(h-2*pad);
+    const grad=ctx.createLinearGradient(0,h-pad,0,h-pad-bh);
+    grad.addColorStop(0,'#3a80b6'); grad.addColorStop(1,'#8abcde');
+    ctx.fillStyle=grad; ctx.fillRect(x,h-pad-bh,bw,bh);
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Bar Chart with Gradients</h3>
+      <p>Gradient-filled bars using a colormap.</p>
+      <div class="tags"><span>bar</span><span>color</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar color">
+  <a href="bar_colors.html">
+    <div class="card-thumb"><canvas id="thumb13" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb13');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const fruits=['apple','blueberry','cherry','orange'];
+  const counts=[40,100,30,55], maxV=110;
+  const colors=['#d62728','#1f77b4','#d62728','#ff7f0e'];
+  const bw=45,gap=65;
+  for(let i=0;i<4;i++){
+    const x=pad+i*gap, bh=counts[i]/maxV*(h-2*pad);
+    ctx.fillStyle=colors[i]; ctx.fillRect(x,h-pad-bh,bw,bh);
+    ctx.fillStyle='#555'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(fruits[i],x+bw/2,h-5);
+  }
+  ctx.textAlign='left';
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Bar Color Demo</h3>
+      <p>Control bar color with individual colors per bar.</p>
+      <div class="tags"><span>bar</span><span>color</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar labels">
+  <a href="bar_label_demo.html">
+    <div class="card-thumb"><canvas id="thumb11" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb11');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const male=[73,34,61],female=[73,34,58];
+  const labels=['Adelie','Chinstrap','Gentoo'],maxV=160,bw=55,gap=70;
+  for(let i=0;i<3;i++){
+    const x=pad+i*gap;
+    const mh=male[i]/maxV*(h-2*pad);
+    ctx.fillStyle='#4c72b0'; ctx.fillRect(x,h-pad-mh,bw,mh);
+    const fh=female[i]/maxV*(h-2*pad);
+    ctx.fillStyle='#dd8452'; ctx.fillRect(x,h-pad-mh-fh,bw,fh);
+    ctx.fillStyle='white'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(male[i],x+bw/2,h-pad-mh/2+4);
+    ctx.fillText(female[i],x+bw/2,h-pad-mh-fh/2+4);
+    ctx.fillStyle='#555'; ctx.fillText(labels[i],x+bw/2,h-5);
+  }
+  ctx.textAlign='left';
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Bar Label Demo</h3>
+      <p>Annotate bars with values using bar_label().</p>
+      <div class="tags"><span>bar</span><span>labels</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar horizontal">
+  <a href="broken_barh.html">
+    <div class="card-thumb"><canvas id="thumb18" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb18');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=30;
+  const scaleX=t=>(t/200)*(w-2*pad)+pad;
+  // Bill
+  [[110,30],[150,10]].forEach(([x0,ww])=>{
+    ctx.fillStyle='#4c72b0';
+    ctx.fillRect(scaleX(x0),h/2-35,ww/200*(w-2*pad),30);
+  });
+  // Jim
+  [[10,50],[100,20],[130,10]].forEach(([x0,ww])=>{
+    ctx.fillStyle='#dd8452';
+    ctx.fillRect(scaleX(x0),h/2+5,ww/200*(w-2*pad),30);
+  });
+  ctx.fillStyle='#555'; ctx.font='11px sans-serif';
+  ctx.fillText('Bill',5,h/2-20); ctx.fillText('Jim',5,h/2+22);
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Broken Horizontal Bars</h3>
+      <p>Gantt-style broken horizontal bars for timing diagrams.</p>
+      <div class="tags"><span>bar</span><span>horizontal</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="style line">
+  <a href="capstyle.html">
+    <div class="card-thumb"><canvas id="thumb5" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb5');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height;
+  const caps=['butt','round','square'], labels=['CAP_BUTT','CAP_ROUND','CAP_SQUARE'];
+  for(let i=0;i<3;i++){
+    ctx.strokeStyle='#1f77b4'; ctx.lineWidth=14; ctx.lineCap=caps[i];
+    ctx.beginPath(); ctx.moveTo(60,50+i*60); ctx.lineTo(w-60,50+i*60); ctx.stroke();
+    ctx.fillStyle='#555'; ctx.font='12px sans-serif'; ctx.fillText(labels[i],w/2-35,50+i*60-18);
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>CapStyle</h3>
+      <p>Demonstrates butt, round and projecting cap styles.</p>
+      <div class="tags"><span>style</span><span>line</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="stairs step line">
+  <a href="step_vs_stairs.html">
+    <div class="card-thumb"><canvas id="thumb41" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb41');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+
+  const w=c.width,h=c.height,pad=30;
+  const N=13;
+  const sx=i=>pad+i/N*(w-2*pad);
+  const sy=v=>h/2-v*(h/2-pad)*0.42;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<N;i++){
+    const y=Math.sin((i+0.5)/2);
+    if(i===0) ctx.moveTo(sx(i),sy(y)); else ctx.lineTo(sx(i),sy(y));
+    if(i<N-1) ctx.lineTo(sx(i+1),sy(y));
+  }
+  ctx.stroke();
+  ctx.strokeStyle='#ff7f0e'; ctx.beginPath();
+  for(let i=0;i<N;i++){
+    const y=Math.sin((i+0.5)/2)-1.6;
+    ctx.moveTo(sx(i),sy(y)); ctx.lineTo(sx(i+1),sy(y));
+    if(i<N-1) ctx.lineTo(sx(i+1),sy(Math.sin((i+1.5)/2)-1.6));
+  }
+  ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Comparison of step() and stairs()</h3>
+      <p>step() uses left-edge values; stairs() uses one-longer bin edges, extending one bin further.</p>
+      <div class="tags"><span>stairs</span><span>step</span><span>line</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill statistics">
+  <a href="confidence_bands.html">
+    <div class="card-thumb"><canvas id="thumb_confband" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_confband');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,pad=20;
+  const sx=t=>pad+t*(w-2*pad), sy=v=>h-pad-v*(h-2*pad);
+  ctx.fillStyle='rgba(31,119,180,0.25)'; ctx.beginPath();
+  ctx.moveTo(sx(0),sy(0.25)); ctx.lineTo(sx(1),sy(0.85));
+  ctx.lineTo(sx(1),sy(0.65)); ctx.lineTo(sx(0),sy(0.05)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(sx(0),sy(0.15)); ctx.lineTo(sx(1),sy(0.75)); ctx.stroke();
+  ctx.fillStyle='#8c564b';
+  const pts=[[0.05,0.1],[0.2,0.2],[0.35,0.35],[0.5,0.45],[0.65,0.65],[0.8,0.5],[0.95,0.7]];
+  for(const [px,py] of pts){ ctx.beginPath(); ctx.arc(sx(px),sy(py),4,0,2*Math.PI); ctx.fill(); }
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Confidence Bands</h3>
+      <p>Shade a confidence band around a fitted line using fill_between with alpha.</p>
+      <div class="tags"><span>fill</span><span>statistics</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line style">
+  <a href="line_demo_dash_control.html">
+    <div class="card-thumb"><canvas id="thumb2" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb2');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2;
+  ctx.setLineDash([10,5,40,5]); ctx.beginPath();
+  for(let i=0;i<=200;i++){
+    const x=i/200*10, sx=pad+(x/10)*(w-2*pad), sy=h/2-Math.sin(x)*40;
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle='#ff7f0e'; ctx.beginPath();
+  for(let i=0;i<=200;i++){
+    const x=i/200*10, sx=pad+(x/10)*(w-2*pad), sy=h/2+30-Math.sin(x)*40;
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Dashed Line Style Configuration</h3>
+      <p>Control the dash pattern with set_dashes().</p>
+      <div class="tags"><span>line</span><span>style</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar horizontal stacked">
+  <a href="horizontal_barchart_distribution.html">
+    <div class="card-thumb"><canvas id="thumb17" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb17');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=50;
+  const data=[[10,15,17,32,26],[26,22,29,10,13],[35,37,7,2,19]];
+  const cols=['#d62728','#ff7f0e','#bcbd22','#2ca02c','#1f77b4'];
+  const bh=30,gap=50,maxV=100;
+  for(let q=0;q<3;q++){
+    let x=pad;
+    for(let c2=0;c2<5;c2++){
+      const bw=data[q][c2]/maxV*(w-2*pad);
+      ctx.fillStyle=cols[c2]; ctx.fillRect(x,pad+q*gap,bw,bh); x+=bw;
+    }
+    ctx.fillStyle='#555'; ctx.font='11px sans-serif'; ctx.textAlign='right';
+    ctx.fillText('Q'+(q+1),pad-5,pad+q*gap+bh/2+4);
+  }
+  ctx.textAlign='left';
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Discrete Distribution as Horizontal Bar Chart</h3>
+      <p>Stacked horizontal bars for a Likert-scale survey.</p>
+      <div class="tags"><span>bar</span><span>horizontal</span><span>stacked</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="events markers">
+  <a href="eventcollection_demo.html">
+    <div class="card-thumb"><canvas id="thumb32" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb32');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const rng=mulberry32(42);
+  const w=c.width,h=c.height,pad=40;
+  ctx.fillStyle='rgba(31,119,180,0.5)';
+  const xs=[];
+  for(let i=0;i<80;i++){
+    let v=0;for(let j=0;j<6;j++)v+=rng();v=(v-3)/1.5;
+    const y2=0;let w2=0;for(let j=0;j<6;j++)w2+=rng();w2=(w2-3)/1.5;
+    const sx=pad+(v+3)/6*(w-2*pad),sy=h/2-w2*(h/4-pad);
+    ctx.beginPath();ctx.arc(sx,sy,2,0,2*Math.PI);ctx.fill();
+    xs.push(sx);
+  }
+  ctx.strokeStyle='#4c72b0'; ctx.lineWidth=1;
+  xs.forEach(x=>{ctx.beginPath();ctx.moveTo(x,h-pad-15);ctx.lineTo(x,h-pad);ctx.stroke();});
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>EventCollection Demo</h3>
+      <p>Mark event positions as tick marks along an axis.</p>
+      <div class="tags"><span>events</span><span>markers</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="events">
+  <a href="eventplot_demo.html">
+    <div class="card-thumb"><canvas id="thumb33" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb33');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const w=c.width,h=c.height,pad=30;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=1.2;
+  for(let row=0;row<10;row++){
+    const rng=mulberry32(row*17+5);
+    const cy=pad+row*(h-2*pad)/9;
+    for(let i=0;i<15;i++){
+      const sx=pad+rng()*(w-2*pad);
+      ctx.beginPath(); ctx.moveTo(sx,cy-8); ctx.lineTo(sx,cy+8); ctx.stroke();
+    }
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Eventplot Demo</h3>
+      <p>Spike raster plots with parallel event lines.</p>
+      <div class="tags"><span>events</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill">
+  <a href="fill_area_between_curves.html">
+    <div class="card-thumb"><canvas id="thumb_fillarea" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_fillarea');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,pad=20;
+  const N=100;
+  ctx.fillStyle='rgba(31,119,180,0.4)'; ctx.beginPath();
+  for(let i=0;i<=N;i++){
+    const x=i/N*4, sx=pad+(x/4)*(w-2*pad), sy=h/2-Math.sin(x)*(h/2-pad)*0.8;
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  for(let i=N;i>=0;i--){
+    const x=i/N*4, sx=pad+(x/4)*(w-2*pad);
+    ctx.lineTo(sx,h/2);
+  }
+  ctx.closePath(); ctx.fill();
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Fill area between curves</h3>
+      <p>fill_between's y1/y2 may be curves or scalars: fill against 0, a constant, or another curve.</p>
+      <div class="tags"><span>fill</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill alpha">
+  <a href="fill_between_alpha.html">
+    <div class="card-thumb"><canvas id="thumb28" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb28');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const N=200;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=1.5; ctx.beginPath();
+  for(let i=0;i<=N;i++){const x=i/N*2*Math.PI,sx=pad+(x/(2*Math.PI))*(w-2*pad),sy=h/2-Math.sin(x)*(h/2-pad);i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);}
+  ctx.stroke();
+  ctx.strokeStyle='#ff7f0e'; ctx.beginPath();
+  for(let i=0;i<=N;i++){const x=i/N*2*Math.PI,sx=pad+(x/(2*Math.PI))*(w-2*pad),sy=h/2-Math.cos(x)*(h/2-pad);i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);}
+  ctx.stroke();
+  ctx.fillStyle='rgba(31,119,180,0.3)'; ctx.beginPath();
+  let started=false;
+  for(let i=0;i<=N;i++){
+    const x=i/N*2*Math.PI, s=Math.sin(x), cs=Math.cos(x);
+    if(s>cs){const sx=pad+(x/(2*Math.PI))*(w-2*pad),sy=h/2-s*(h/2-pad);started?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);started=true;}
+    else started=false;
+  }
+  ctx.fill();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Fill Between with Alpha</h3>
+      <p>Semi-transparent fill_between to show uncertainty bands.</p>
+      <div class="tags"><span>fill</span><span>alpha</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill polygon">
+  <a href="fill.html">
+    <div class="card-thumb"><canvas id="thumb27" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb27');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=30;
+  const pts=[];
+  for(let i=0;i<=6;i++){
+    const a=i/6*2*Math.PI-Math.PI/2;
+    pts.push([w/2+Math.cos(a)*(w/2-pad), h/2+Math.sin(a)*(h/2-pad)]);
+  }
+  ctx.fillStyle='#4c72b0'; ctx.beginPath();
+  pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+  ctx.closePath(); ctx.fill();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Filled Polygon</h3>
+      <p>Draw a filled polygon — demonstrated with a snowflake shape.</p>
+      <div class="tags"><span>fill</span><span>polygon</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill">
+  <a href="fill_between_demo.html">
+    <div class="card-thumb"><canvas id="thumb29" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb29');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const N=200;
+  ctx.fillStyle='rgba(31,119,180,0.3)'; ctx.beginPath();
+  for(let i=0;i<=N;i++){
+    const x=i/N*2, sx=pad+(x/2)*(w-2*pad);
+    const y1=Math.sin(2*Math.PI*x), sy1=h/2-y1*(h/2-pad);
+    i===0?ctx.moveTo(sx,sy1):ctx.lineTo(sx,sy1);
+  }
+  for(let i=N;i>=0;i--){
+    const x=i/N*2, sx=pad+(x/2)*(w-2*pad);
+    const y2=0.8*Math.sin(4*Math.PI*x), sy2=h/2-y2*(h/2-pad);
+    ctx.lineTo(sx,sy2);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=1.5; ctx.beginPath();
+  for(let i=0;i<=N;i++){const x=i/N*2,sx=pad+(x/2)*(w-2*pad),sy=h/2-Math.sin(2*Math.PI*x)*(h/2-pad);i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);}
+  ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Filling the Area Between Lines</h3>
+      <p>fill_between() with various y1, y2 arguments.</p>
+      <div class="tags"><span>fill</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar grouped">
+  <a href="barchart.html">
+    <div class="card-thumb"><canvas id="thumb10" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb10');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const men=[20,34,30,35,27],women=[25,32,34,20,25];
+  const maxV=40, bw=18, gap=50;
+  ctx.fillStyle='#4c72b0';
+  for(let i=0;i<5;i++){
+    const x=pad+i*gap; const bh=men[i]/maxV*(h-2*pad);
+    ctx.fillRect(x,h-pad-bh,bw,bh);
+  }
+  ctx.fillStyle='#dd8452';
+  for(let i=0;i<5;i++){
+    const x=pad+i*gap+bw+2; const bh=women[i]/maxV*(h-2*pad);
+    ctx.fillRect(x,h-pad-bh,bw,bh);
+  }
+  ctx.fillStyle='#555'; ctx.font='11px sans-serif';
+  ['G1','G2','G3','G4','G5'].forEach((g,i)=>ctx.fillText(g,pad+i*gap+8,h-5));
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Grouped Bar Chart</h3>
+      <p>Grouped bar chart with labels showing men vs. women scores.</p>
+      <div class="tags"><span>bar</span><span>grouped</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar grouped">
+  <a href="hat_graph.html">
+    <div class="card-thumb"><canvas id="thumb14" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb14');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const gA=[12,20,30],gB=[20,25,35],maxV=40,bw=28,gap=70;
+  for(let i=0;i<3;i++){
+    const x=pad+i*gap;
+    ctx.fillStyle='#4c72b0'; ctx.fillRect(x,h-pad-gA[i]/maxV*(h-2*pad),bw,gA[i]/maxV*(h-2*pad));
+    ctx.fillStyle='#dd8452'; ctx.fillRect(x+bw+3,h-pad-gB[i]/maxV*(h-2*pad),bw,gB[i]/maxV*(h-2*pad));
+  }
+  ctx.fillStyle='#555'; ctx.font='11px sans-serif';
+  ['S1','S2','S3'].forEach((g,i)=>ctx.fillText(g,pad+i*gap+22,h-5));
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Hat Graph</h3>
+      <p>A grouped comparison chart.</p>
+      <div class="tags"><span>bar</span><span>grouped</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line reference">
+  <a href="vline_hline_demo.html">
+    <div class="card-thumb"><canvas id="thumb35" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb35');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const N=50, maxX=5;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=1.5; ctx.beginPath();
+  for(let i=0;i<=N;i++){const t=i/N*maxX,sx=pad+(t/maxX)*(w-2*pad),sy=h/2-Math.exp(-t)*Math.cos(2*Math.PI*t)*(h/2-pad);i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);}
+  ctx.stroke();
+  ctx.strokeStyle='red'; ctx.setLineDash([6,4]);
+  [1,2,3,4].forEach(v=>{const x=pad+(v/maxX)*(w-2*pad);ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,h-pad);ctx.stroke();});
+  ctx.setLineDash([]);
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>hlines and vlines</h3>
+      <p>Draw multiple horizontal or vertical reference lines.</p>
+      <div class="tags"><span>line</span><span>reference</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar horizontal">
+  <a href="barh.html">
+    <div class="card-thumb"><canvas id="thumb16" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb16');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=50;
+  const perf=[7.2,5.5,9.1,4.3,8.0], names=['Tom','Dick','Harry','Slim','Jim'], maxV=12;
+  const bh=22,gap=40;
+  for(let i=0;i<5;i++){
+    const y=pad+i*gap, bw=perf[i]/maxV*(w-2*pad);
+    ctx.fillStyle='#4c72b0'; ctx.fillRect(pad,y,bw,bh);
+    ctx.fillStyle='#555'; ctx.font='11px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(names[i],pad-5,y+bh/2+4);
+  }
+  ctx.textAlign='left';
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Horizontal Bar Chart</h3>
+      <p>A simple horizontal bar chart with string labels.</p>
+      <div class="tags"><span>bar</span><span>horizontal</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line reference">
+  <a href="axline.html">
+    <div class="card-thumb"><canvas id="thumb7" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb7');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const sx=t=>(t+4)/8*(w-2*pad)+pad, sy=v=>(8-v)/10*(h-2*pad)+pad;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(sx(-4),sy(-7)); ctx.lineTo(sx(4),sy(9)); ctx.stroke();
+  ctx.strokeStyle='red'; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(pad,sy(0)); ctx.lineTo(w-pad,sy(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx(0),pad); ctx.lineTo(sx(0),h-pad); ctx.stroke();
+  ctx.setLineDash([]);
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Infinite Lines</h3>
+      <p>axline() draws infinite lines spanning the full axis range.</p>
+      <div class="tags"><span>line</span><span>reference</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="style line">
+  <a href="joinstyle.html">
+    <div class="card-thumb"><canvas id="thumb4" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb4');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=12; ctx.lineJoin='miter';
+  ctx.beginPath(); ctx.moveTo(40,h-40); ctx.lineTo(w/2,40); ctx.lineTo(w-40,h-40); ctx.stroke();
+  ctx.fillStyle='#555'; ctx.font='13px sans-serif'; ctx.fillText('JOIN_MITER',w/2-40,h-10);
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>JoinStyle</h3>
+      <p>Demonstrates the three join styles for line segment corners.</p>
+      <div class="tags"><span>style</span><span>line</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line patheffect">
+  <a href="lines_with_ticks_demo.html">
+    <div class="card-thumb"><canvas id="thumb9" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb9');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(pad,h-pad); ctx.lineTo(w-pad,pad); ctx.stroke();
+  for(let i=0;i<=10;i++){
+    const t=i/10, x=pad+t*(w-2*pad), y=(h-pad)-t*(h-2*pad);
+    const dx=10,dy=10; ctx.beginPath();
+    ctx.moveTo(x-dy,y-dx); ctx.lineTo(x+dy,y+dx); ctx.stroke();
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Lines with a Ticked Patheffect</h3>
+      <p>Add perpendicular tick marks along a line using TickedStroke.</p>
+      <div class="tags"><span>line</span><span>patheffect</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line style">
+  <a href="linestyles.html">
+    <div class="card-thumb"><canvas id="thumb1" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb1');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const dashes=[[],[8,4],[2,3],[8,3,2,3]];
+  const cols=['#1f77b4','#ff7f0e','#2ca02c','#d62728'];
+  for(let li=0;li<4;li++){
+    ctx.strokeStyle=cols[li]; ctx.lineWidth=2;
+    ctx.setLineDash(dashes[li]); ctx.beginPath();
+    for(let i=0;i<=200;i++){
+      const x0=i/200*10, sx=pad+(x0/10)*(w-2*pad);
+      const sy=h/2-li*30-Math.sin(x0)*25;
+      i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Linestyles</h3>
+      <p>Overview of solid, dashed, dotted and dash-dot linestyles.</p>
+      <div class="tags"><span>line</span><span>style</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="scatter markers">
+  <a href="marker_examples.html">
+    <div class="card-thumb"><canvas id="thumb_mkex" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_mkex');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height;
+  const cols=['#1f77b4','#2ca02c','#bcbd22'];
+  const cells=[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]];
+  for(let k=0;k<6;k++){
+    const col=cells[k][0], row=cells[k][1];
+    const cx=w*(col+0.5)/3, cy=h*(row+0.5)/2;
+    ctx.fillStyle=cols[k%3];
+    ctx.beginPath();
+    if(k%2===0){
+      ctx.moveTo(cx,cy-8); ctx.lineTo(cx+8,cy+6); ctx.lineTo(cx-8,cy+6); ctx.closePath();
+    } else {
+      ctx.arc(cx,cy,7,0,2*Math.PI);
+    }
+    ctx.fill();
+  }
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Marker examples</h3>
+      <p>Several ways to specify markers: shapes, glyphs, custom paths, and polygons by side count.</p>
+      <div class="tags"><span>scatter</span><span>markers</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="markers reference">
+  <a href="marker_reference.html">
+    <div class="card-thumb"><canvas id="thumb6" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb6');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const mkrs=['●','■','◆','▲','▼','+','×'];
+  ctx.font='18px sans-serif'; ctx.fillStyle='#1f77b4';
+  for(let i=0;i<mkrs.length;i++){
+    const y=30+i*30; ctx.fillText(mkrs[i],w/2-10,y);
+    ctx.fillStyle='#555'; ctx.font='12px sans-serif'; ctx.fillText(mkrs[i],w/2+20,y+4);
+    ctx.fillStyle='#1f77b4'; ctx.font='18px sans-serif';
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Marker Reference</h3>
+      <p>Overview of all marker types: unfilled, filled, and TeX math markers.</p>
+      <div class="tags"><span>markers</span><span>reference</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line markers">
+  <a href="markevery_linear.html">
+    <div class="card-thumb"><canvas id="thumb_mklin" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_mklin');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,pad=40;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  const N=100;
+  for(let i=0;i<=N;i++){
+    const x=i/N*2*Math.PI, sx=pad+(x/(2*Math.PI))*(w-2*pad), sy=h/2-Math.sin(x)*(h/2-pad);
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#1f77b4';
+  for(let i=0;i<N;i+=5){
+    const x=i/N*2*Math.PI, sx=pad+(x/(2*Math.PI))*(w-2*pad), sy=h/2-Math.sin(x)*(h/2-pad);
+    ctx.beginPath(); ctx.arc(sx,sy,4,0,2*Math.PI); ctx.fill();
+  }
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Markevery with linear scales</h3>
+      <p>Draw markers at a subset of data points with markevery, on plain linear axes.</p>
+      <div class="tags"><span>line</span><span>markers</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line markers log">
+  <a href="markevery_log.html">
+    <div class="card-thumb"><canvas id="thumb_mklog" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_mklog');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,pad=40;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  const N=100;
+  for(let i=0;i<=N;i++){
+    const x=i/N*2*Math.PI, sx=pad+(x/(2*Math.PI))*(w-2*pad), sy=h/2-Math.sin(x)*(h/2-pad);
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#1f77b4';
+  for(let i=0;i<N;i+=5){
+    const x=i/N*2*Math.PI, sx=pad+(x/(2*Math.PI))*(w-2*pad), sy=h/2-Math.sin(x)*(h/2-pad);
+    ctx.beginPath(); ctx.arc(sx,sy,4,0,2*Math.PI); ctx.fill();
+  }
+})();
+</script></div>
+    <div class="card-body">
+      <h3>markevery with log scales</h3>
+      <p>Draw markers at a subset of data points with markevery, on log-log axes.</p>
+      <div class="tags"><span>line</span><span>markers</span><span>log</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line markers polar">
+  <a href="markevery_polar.html">
+    <div class="card-thumb"><canvas id="thumb_mkpolar" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_mkpolar');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,cx=w/2,cy=h/2,maxR=Math.min(w,h)/2-10;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  const N=200;
+  for(let i=0;i<=N;i++){
+    const t=i/N*3, theta=2*Math.PI*t, r=(t/3)*maxR;
+    const sx=cx+r*Math.cos(theta), sy=cy+r*Math.sin(theta);
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  ctx.stroke();
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Markevery with polar plots</h3>
+      <p>Draw markers at a subset of data points with markevery, on a polar-style spiral.</p>
+      <div class="tags"><span>line</span><span>markers</span><span>polar</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line markers">
+  <a href="markevery_zoomed.html">
+    <div class="card-thumb"><canvas id="thumb_mkzoom" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_mkzoom');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,pad=40;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  const N=100;
+  for(let i=0;i<=N;i++){
+    const x=i/N*2*Math.PI, sx=pad+(x/(2*Math.PI))*(w-2*pad), sy=h/2-Math.sin(x)*(h/2-pad);
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#1f77b4';
+  for(let i=0;i<N;i+=5){
+    const x=i/N*2*Math.PI, sx=pad+(x/(2*Math.PI))*(w-2*pad), sy=h/2-Math.sin(x)*(h/2-pad);
+    ctx.beginPath(); ctx.arc(sx,sy,4,0,2*Math.PI); ctx.fill();
+  }
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Markevery with zoomed plots</h3>
+      <p>Draw markers at a subset of data points with markevery, zoomed into a small window of the curve.</p>
+      <div class="tags"><span>line</span><span>markers</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line color">
+  <a href="multicolored_line.html">
+    <div class="card-thumb"><canvas id="thumb8" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb8');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  for(let i=0;i<=300;i++){
+    const x=i/300*3*Math.PI, x2=(i+1)/300*3*Math.PI;
+    const dydx=Math.cos(0.5*(x+x2));
+    ctx.strokeStyle=dydx<-0.5?'red':dydx<0.5?'green':'blue';
+    ctx.lineWidth=2; ctx.beginPath();
+    ctx.moveTo(pad+(x/(3*Math.PI))*(w-2*pad), h/2-Math.sin(x)*(h/2-pad));
+    ctx.lineTo(pad+(x2/(3*Math.PI))*(w-2*pad), h/2-Math.sin(x2)*(h/2-pad));
+    ctx.stroke();
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Multicolored Line</h3>
+      <p>Color a line with varying hue using a colormap.</p>
+      <div class="tags"><span>line</span><span>color</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="scatter markers">
+  <a href="multivariate_marker_plot.html">
+    <div class="card-thumb"><canvas id="thumb20" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb20');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const rng=mulberry32(42);
+  const w=c.width,h=c.height,pad=40;
+  for(let i=0;i<100;i++){
+    const x=h/2+rng()*200-100, y=h/2+rng()*200-100;
+    const r=3+rng()*8, v=rng();
+    const hue=Math.round(240-v*240);
+    ctx.fillStyle=`hsla(${hue},70%,50%,0.5)`;
+    ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fill();
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Multivariate Marker Plot</h3>
+      <p>Encode multivariate data with size, color and shape.</p>
+      <div class="tags"><span>scatter</span><span>markers</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="categorical bar">
+  <a href="categorical_variables.html">
+    <div class="card-thumb"><canvas id="thumb38" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb38');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const items=['apple','orange','lemon','lime'],vals=[10,15,5,20],maxV=22,bw=50,gap=65;
+  for(let i=0;i<4;i++){
+    const x=pad+i*gap, bh=vals[i]/maxV*(h-2*pad);
+    ctx.fillStyle='#4c72b0'; ctx.fillRect(x,h-pad-bh,bw,bh);
+    ctx.fillStyle='#555'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(items[i],x+bw/2,h-5);
+  }
+  ctx.textAlign='left';
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Plotting Categorical Variables</h3>
+      <p>Pass string categories to plot(), bar() and scatter().</p>
+      <div class="tags"><span>categorical</span><span>bar</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line masked">
+  <a href="masked_demo.html">
+    <div class="card-thumb"><canvas id="thumb39" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb39');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const N=31;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=1.5; ctx.beginPath();
+  let pen=false;
+  for(let i=0;i<N;i++){
+    const x=i/(N-1)*Math.PI-Math.PI/2, y=Math.pow(Math.cos(x),3);
+    if(y>0.2){pen=false;continue;}
+    const sx=pad+(i/(N-1))*(w-2*pad), sy=h/2-y*(h/2-pad);
+    pen?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy); pen=true;
+  }
+  ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Plotting Masked and NaN Values</h3>
+      <p>NaN gaps and masked arrays in line plots.</p>
+      <div class="tags"><span>line</span><span>masked</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="scatter">
+  <a href="scatter_demo2.html">
+    <div class="card-thumb"><canvas id="thumb19" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb19');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const rng=mulberry32(42);
+  const w=c.width,h=c.height,pad=40;
+  ctx.fillStyle='rgba(31,119,180,0.5)';
+  for(let i=0;i<50;i++){
+    const x=pad+rng()*(w-2*pad), y=pad+rng()*(h-2*pad);
+    const r=3+rng()*8;
+    ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fill();
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Scatter Demo</h3>
+      <p>Scatter with variable marker size and color.</p>
+      <div class="tags"><span>scatter</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="scatter masked">
+  <a href="scatter_masked.html">
+    <div class="card-thumb"><canvas id="thumb23" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb23');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const rng=mulberry32(42);
+  const w=c.width,h=c.height,pad=30;
+  for(let i=0;i<100;i++){
+    const dx=rng()*0.9, dy=rng()*0.9;
+    const sx=pad+dx*(w-2*pad), sy=pad+dy*(h-2*pad);
+    const inside=Math.hypot(dx-0.45,dy-0.45)<0.3;
+    ctx.fillStyle=inside?'#1f77b4':'#ff7f0e';
+    if(inside){ctx.beginPath();ctx.moveTo(sx,sy-6);ctx.lineTo(sx+5,sy+4);ctx.lineTo(sx-5,sy+4);ctx.closePath();ctx.fill();}
+    else{ctx.beginPath();ctx.arc(sx,sy,4,0,2*Math.PI);ctx.fill();}
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Scatter Masked</h3>
+      <p>Mask certain points, showing only inside/outside a circle.</p>
+      <div class="tags"><span>scatter</span><span>masked</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="scatter histogram layout">
+  <a href="scatter_hist.html">
+    <div class="card-thumb"><canvas id="thumb24" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb24');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const rng=mulberry32(42);
+  const w=c.width,h=c.height;
+  const sp=60, sw=w-sp-20, sh=h-sp-20;
+  ctx.fillStyle='rgba(31,119,180,0.3)';
+  for(let i=0;i<400;i++){
+    let u=0; for(let j=0;j<6;j++) u+=rng(); u=(u-3)/1.5;
+    let v=0; for(let j=0;j<6;j++) v+=rng(); v=(v-3)/1.5;
+    const x=sp+(u+3.5)/7*sw, y=sp+(3.5-v)/7*sh;
+    ctx.beginPath(); ctx.arc(x,y,2,0,2*Math.PI); ctx.fill();
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Scatter with Histograms</h3>
+      <p>Add marginal histograms to a scatter plot.</p>
+      <div class="tags"><span>scatter</span><span>histogram</span><span>layout</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="scatter legend">
+  <a href="scatter_with_legend.html">
+    <div class="card-thumb"><canvas id="thumb22" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb22');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const w=c.width,h=c.height,pad=30;
+  const cols=['rgba(76,114,176,0.3)','rgba(221,132,82,0.3)','rgba(85,168,104,0.3)'];
+  for(let ci=0;ci<3;ci++){
+    const rng=mulberry32(ci*2+42);
+    ctx.fillStyle=cols[ci];
+    for(let i=0;i<150;i++){
+      const x=pad+rng()*(w-2*pad), y=pad+rng()*(h-2*pad), r=2+rng()*8;
+      ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fill();
+    }
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Scatter with Legend</h3>
+      <p>One scatter per category for a clean legend.</p>
+      <div class="tags"><span>scatter</span><span>legend</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill">
+  <a href="selective_filling_horizontal_regions.html">
+    <div class="card-thumb"><canvas id="thumb_selfill1" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_selfill1');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,pad=24;
+  const sx=t=>pad+t*(w-2*pad)/3, sy=v=>h-pad-v*(h-2*pad);
+  ctx.fillStyle='rgba(31,119,180,0.3)';
+  ctx.beginPath(); ctx.moveTo(sx(0),sy(0)); ctx.lineTo(sx(0),sy(0.8)); ctx.lineTo(sx(1.5),sy(0.5)); ctx.lineTo(sx(1.5),sy(0)); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,127,14,0.3)';
+  ctx.beginPath(); ctx.moveTo(sx(1.5),sy(0.5)); ctx.lineTo(sx(1.5),sy(1)); ctx.lineTo(sx(3),sy(0.2)); ctx.lineTo(sx(3),sy(0)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath();
+  ctx.moveTo(sx(0),sy(0.8)); ctx.lineTo(sx(1),sy(0.8)); ctx.lineTo(sx(2),sy(0.2)); ctx.lineTo(sx(3),sy(0.2)); ctx.stroke();
+  ctx.strokeStyle='#ff7f0e'; ctx.beginPath();
+  ctx.moveTo(sx(0),sy(0)); ctx.lineTo(sx(1),sy(0)); ctx.lineTo(sx(2),sy(1)); ctx.lineTo(sx(3),sy(1)); ctx.stroke();
+  ctx.setLineDash([]);
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Selective filling of horizontal regions</h3>
+      <p>Use a boolean where mask to fill only the x-ranges where a condition holds, with/without interpolation.</p>
+      <div class="tags"><span>fill</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill">
+  <a href="selective_filling_horizontal_regions_whole_axes.html">
+    <div class="card-thumb"><canvas id="thumb_selfill2" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb_selfill2');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  const w=c.width,h=c.height,pad=20;
+  const N=200;
+  ctx.fillStyle='rgba(44,160,44,0.4)'; ctx.beginPath();
+  let inRun=false, startX=0;
+  for(let i=0;i<=N;i++){
+    const x=i/N*4*Math.PI, sx=pad+(x/(4*Math.PI))*(w-2*pad), s=Math.sin(x);
+    if(s>0.75 && !inRun){inRun=true;startX=sx;}
+    if(s<=0.75 && inRun){inRun=false;ctx.rect(startX,pad,sx-startX,h-2*pad);}
+  }
+  ctx.fill();
+  ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=1.5; ctx.beginPath();
+  for(let i=0;i<=N;i++){
+    const x=i/N*4*Math.PI, sx=pad+(x/(4*Math.PI))*(w-2*pad), sy=h/2-Math.sin(x)*(h/2-pad);
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  ctx.stroke();
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Selective filling of horizontal regions across whole axes</h3>
+      <p>Mark x-ranges where a condition holds with bands spanning the full Axes height, independent of y-limits.</p>
+      <div class="tags"><span>fill</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill masked">
+  <a href="span_regions.html">
+    <div class="card-thumb"><canvas id="thumb36" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb36');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const N=200;
+  ctx.fillStyle='rgba(0,128,0,0.25)'; ctx.beginPath();
+  let inPos=false, startX=0;
+  for(let i=0;i<=N;i++){
+    const x=i/N*2, sx=pad+(x/2)*(w-2*pad), s=Math.sin(2*Math.PI*x);
+    if(s>0 && !inPos){inPos=true;startX=sx;ctx.moveTo(sx,h-pad);}
+    if(inPos){ctx.lineTo(sx,h/2-s*(h/2-pad));}
+    if(s<=0 && inPos){inPos=false;ctx.lineTo(sx,h-pad);ctx.closePath();ctx.fill();ctx.beginPath();}
+  }
+  ctx.strokeStyle='#111'; ctx.lineWidth=1.5; ctx.beginPath();
+  for(let i=0;i<=N;i++){const x=i/N*2,sx=pad+(x/2)*(w-2*pad),sy=h/2-Math.sin(2*Math.PI*x)*(h/2-pad);i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);}
+  ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Shade Regions with fill_between</h3>
+      <p>Use a boolean mask to shade only regions where condition is true.</p>
+      <div class="tags"><span>fill</span><span>masked</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line basic">
+  <a href="simple_plot.html">
+    <div class="card-thumb"><canvas id="thumb0" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb0');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let i=0;i<=500;i++){
+    const t=i/500*2, s=1+Math.sin(2*Math.PI*t);
+    const x=pad+(t/2)*(w-2*pad), y=h-pad-(s/2.1)*(h-2*pad);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#555'; ctx.font='11px sans-serif';
+  ctx.fillText('time (s)',w/2-20,h-5); ctx.save();
+  ctx.translate(12,h/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('voltage (mV)',0,0); ctx.restore();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Simple Plot</h3>
+      <p>Create a simple plot of a sine wave over time.</p>
+      <div class="tags"><span>line</span><span>basic</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="spectrum signal">
+  <a href="spectrum_demo.html">
+    <div class="card-thumb"><canvas id="thumb40" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb40');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const rng=mulberry32(0);
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=1; ctx.beginPath();
+  for(let i=0;i<=500;i++){
+    const t=i/500*10, s=0.1*Math.sin(2*Math.PI*4*t)+(rng()-0.5)*0.04;
+    const sx=pad+(t/10)*(w-2*pad), sy=h/2-s*(h-2*pad)*4;
+    i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+  }
+  ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Spectrum Representations</h3>
+      <p>Time signal with magnitude spectrum and power spectral density.</p>
+      <div class="tags"><span>spectrum</span><span>signal</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="bar stacked">
+  <a href="bar_stacked.html">
+    <div class="card-thumb"><canvas id="thumb12" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb12');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const men=[20,35,30,35,27],women=[25,32,34,20,25];
+  const maxV=70, bw=35, gap=55;
+  for(let i=0;i<5;i++){
+    const x=pad+i*gap;
+    const mh=men[i]/maxV*(h-2*pad);
+    const fh=women[i]/maxV*(h-2*pad);
+    ctx.fillStyle='#4c72b0'; ctx.fillRect(x,h-pad-mh,bw,mh);
+    ctx.fillStyle='#dd8452'; ctx.fillRect(x,h-pad-mh-fh,bw,fh);
+  }
+  ctx.fillStyle='#555'; ctx.font='11px sans-serif';
+  ['G1','G2','G3','G4','G5'].forEach((g,i)=>ctx.fillText(g,pad+i*gap+8,h-5));
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Stacked Bar Chart</h3>
+      <p>Stack multiple series using the bottom parameter.</p>
+      <div class="tags"><span>bar</span><span>stacked</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="fill stacked">
+  <a href="stackplot_demo.html">
+    <div class="card-thumb"><canvas id="thumb31" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb31');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const x=[1,2,3,4,5],y1=[1,1,2,3,5],y2=[0,4,2,6,8],y3=[1,3,5,7,6];
+  const maxT=19, cols=['#4c72b0','#dd8452','#55a868'];
+  const sx=v=>pad+(v-1)/4*(w-2*pad);
+  const sy=(v,base)=>h-pad-(v/maxT)*(h-2*pad)-(base/maxT)*(h-2*pad);
+  [y1,y2,y3].forEach((ya,li)=>{
+    const base=li===0?[0,0,0,0,0]:li===1?y1:y1.map((v,i)=>v+y2[i]);
+    ctx.fillStyle=cols[li]; ctx.beginPath();
+    x.forEach((xi,i)=>i===0?ctx.moveTo(sx(xi),sy(ya[i],base[i])):ctx.lineTo(sx(xi),sy(ya[i],base[i])));
+    for(let i=x.length-1;i>=0;i--) ctx.lineTo(sx(x[i]),sy(0,base[i]));
+    ctx.closePath(); ctx.fill();
+  });
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Stackplots and Streamgraphs</h3>
+      <p>stackplot() creates stacked area charts.</p>
+      <div class="tags"><span>fill</span><span>stacked</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="stairs histogram">
+  <a href="stairs_demo.html">
+    <div class="card-thumb"><canvas id="thumb25" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb25');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const hist=[0,1,2,4,6,8,7,5,5,4,3,2,1,1,0,0,0,0];
+  const N=hist.length, maxH=9;
+  ctx.fillStyle='#4c72b0'; ctx.strokeStyle='#1f77b4'; ctx.lineWidth=1;
+  for(let i=0;i<N;i++){
+    const x=pad+i*(w-2*pad)/N, bw=(w-2*pad)/N;
+    const bh=hist[i]/maxH*(h-2*pad);
+    ctx.fillRect(x,h-pad-bh,bw,bh); ctx.strokeRect(x,h-pad-bh,bw,bh);
+  }
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Stairs Demo</h3>
+      <p>Step-function histogram using stairs() with bin edges.</p>
+      <div class="tags"><span>stairs</span><span>histogram</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="scatter markers">
+  <a href="scatter_star_poly.html">
+    <div class="card-thumb"><canvas id="thumb21" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb21');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const rng=mulberry32(42);
+  const w=c.width,h=c.height,pad=30;
+  ctx.fillStyle='#ff7f0e'; ctx.font='16px sans-serif'; ctx.textAlign='center';
+  for(let i=0;i<200;i++){
+    const x=pad+rng()*(w-2*pad), y=pad+rng()*(h-2*pad);
+    ctx.fillText('★',x,y);
+  }
+  ctx.textAlign='left';
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Star Polygon Scatter</h3>
+      <p>Custom star marker shapes in a scatter plot.</p>
+      <div class="tags"><span>scatter</span><span>markers</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="stem markers">
+  <a href="stem_plot.html">
+    <div class="card-thumb"><canvas id="thumb37" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb37');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const N=20, maxY=Math.E;
+  ctx.strokeStyle='#4c72b0'; ctx.lineWidth=1.5;
+  const baseline=h-pad;
+  for(let i=0;i<=N;i++){
+    const x=0.1+i/N*(2*Math.PI-0.1), y=Math.exp(Math.sin(x));
+    const sx=pad+(x/(2*Math.PI))*(w-2*pad), sy=baseline-(y/maxY)*(h-2*pad);
+    ctx.beginPath(); ctx.moveTo(sx,baseline); ctx.lineTo(sx,sy); ctx.stroke();
+    ctx.fillStyle='#1f77b4'; ctx.beginPath(); ctx.arc(sx,sy,4,0,2*Math.PI); ctx.fill();
+  }
+  ctx.strokeStyle='#999'; ctx.beginPath(); ctx.moveTo(pad,baseline); ctx.lineTo(w-pad,baseline); ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Stem Plot</h3>
+      <p>Vertical lines from a baseline to each point, with a marker at the tip.</p>
+      <div class="tags"><span>stem</span><span>markers</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line step">
+  <a href="step_demo.html">
+    <div class="card-thumb"><canvas id="thumb26" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb26');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height,pad=40;
+  const N=14;
+  ctx.strokeStyle='#1f77b4'; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<N;i++){
+    const y=Math.sin(i/2)+2, sy=h/2-(y/3.2)*(h/2-pad);
+    const x1=pad+i/(N-1)*(w-2*pad), x2=pad+(i+1)/(N-1)*(w-2*pad);
+    if(i===0) ctx.moveTo(x1,sy);
+    else ctx.lineTo(x1,sy);
+    if(i<N-1) ctx.lineTo(x2,sy);
+  }
+  ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Step Demo</h3>
+      <p>Plot step functions with pre/mid/post alignment modes.</p>
+      <div class="tags"><span>line</span><span>step</span></div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="line text">
+  <a href="timeline.html">
+    <div class="card-thumb"><canvas id="thumb34" width="200" height="130" style="width:100%;height:130px"></canvas>
+<script>
+(function(){
+  const c=document.getElementById('thumb34');
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const w=c.width,h=c.height;
+  const dates=[1990,1995,2000,2003,2007,2012,2018];
+  const events=['Event A','Event B','Event C','Event D','Event E','Event F','Event G'];
+  const sx=d=>(d-1985)/42*(w-40)+20;
+  ctx.strokeStyle='#4c72b0'; ctx.lineWidth=1.5;
+  dates.forEach((d,i)=>{
+    const x=sx(d);
+    ctx.beginPath(); ctx.moveTo(x,h/2-40); ctx.lineTo(x,h/2+5); ctx.stroke();
+    ctx.fillStyle='#1f77b4'; ctx.beginPath(); ctx.arc(x,h/2-40,3,0,2*Math.PI); ctx.fill();
+    ctx.save(); ctx.translate(x,h/2-45); ctx.rotate(-Math.PI/5);
+    ctx.fillStyle='#333'; ctx.font='10px sans-serif'; ctx.fillText(events[i],0,0); ctx.restore();
+  });
+  ctx.strokeStyle='#aaa'; ctx.beginPath(); ctx.moveTo(15,h/2+5); ctx.lineTo(w-15,h/2+5); ctx.stroke();
+
+})();
+</script></div>
+    <div class="card-body">
+      <h3>Timeline with Lines, Dates, and Text</h3>
+      <p>A historical timeline using vlines and text annotations.</p>
+      <div class="tags"><span>line</span><span>text</span></div>
+    </div>
+  </a>
+</div>
+
+</div>
+<script>
+function filterTag(btn,tag){
+  document.querySelectorAll('.filter-bar button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.card').forEach(card=>{
+    if(tag==='all'||card.dataset.tags.split(' ').includes(tag))
+      card.style.display='';
+    else card.style.display='none';
+  });
+}
+</script>
+</body>
+</html>

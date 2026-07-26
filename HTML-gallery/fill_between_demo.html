@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filling the Area Between Lines — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Filling the Area Between Lines</span>
+</div>
+<div class="container">
+  <h1>Filling the Area Between Lines</h1>
+  <div class="desc">fill_between() with various y1, y2 arguments.</div>
+  <div class="tags"><span>fill</span></div>
+  <div class="demo-box">
+    <img src="images/fill_between_demo.jpg" alt="fill_between_demo" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — FillBetweenDemoExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.FillBetween;
+import com.marmanis.jMatplot.core.Line2D;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Fill Between Demo&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/fill_between_demo.html&quot;&gt;
+ * fill_between_demo.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Demonstrates three common use-cases of {@link Axes#fillBetween}:
+ * &lt;ol&gt;
+ *   &lt;li&gt;Simple fill between two curves.&lt;/li&gt;
+ *   &lt;li&gt;Fill where one curve is above the other (using alpha).&lt;/li&gt;
+ *   &lt;li&gt;Fill between a curve and a scalar baseline (y = 0).&lt;/li&gt;
+ * &lt;/ol&gt;
+ */
+public class FillBetweenDemoExample {
+
+    /**
+     * Build and return the fill-between demo figure.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        Figure fig = new Figure();
+        Axes[][] grid = fig.subplots(3, 1);
+
+        double[] x = DataGenerator.linspace(0, 2 * Math.PI, 200);
+
+        // ── Panel 1: simple fill between sin and cos ─────────────────────────
+        {
+            Axes ax = grid[0][0];
+            double[] y1 = DataGenerator.apply(x, Math::sin);
+            double[] y2 = DataGenerator.apply(x, Math::cos);
+            ax.plot(x, y1).setColor(new Color(0x1F77B4));
+            ax.plot(x, y2).setColor(new Color(0xFF7F0E));
+            FillBetween fb = ax.fillBetween(x, y1, y2);
+            fb.setColor(new Color(0x9467BD));
+            fb.setAlpha(0.3f);
+            ax.setTitle(&quot;fill_between(x, sin, cos)&quot;);
+        }
+
+        // ── Panel 2: fill where sin &gt; cos only ───────────────────────────────
+        {
+            Axes ax = grid[1][0];
+            double[] y1 = DataGenerator.apply(x, Math::sin);
+            double[] y2 = DataGenerator.apply(x, Math::cos);
+            // Build masked arrays: fill only where sin &gt; cos
+            double[] lo = new double[x.length], hi = new double[x.length];
+            for (int i = 0; i &lt; x.length; i++) {
+                if (y1[i] &gt; y2[i]) { lo[i] = y2[i]; hi[i] = y1[i]; }
+                else                { lo[i] = y1[i]; hi[i] = y1[i]; } // zero-height
+            }
+            ax.plot(x, y1).setColor(new Color(0x1F77B4));
+            ax.plot(x, y2).setColor(new Color(0xFF7F0E));
+            FillBetween fb = ax.fillBetween(x, lo, hi);
+            fb.setColor(new Color(0x2CA02C));
+            fb.setAlpha(0.4f);
+            ax.setTitle(&quot;fill_between where sin(x) &gt; cos(x)&quot;);
+        }
+
+        // ── Panel 3: fill between curve and zero baseline ────────────────────
+        {
+            Axes ax = grid[2][0];
+            double[] y = DataGenerator.apply(x, v -&gt; Math.sin(2 * v) * Math.exp(-v * 0.3));
+            double[] zeros = DataGenerator.zeros(x.length);
+            ax.plot(x, y).setColor(Color.BLACK);
+            double[] pos = DataGenerator.apply(y, v -&gt; Math.max(0, v));
+            double[] neg = DataGenerator.apply(y, v -&gt; Math.min(0, v));
+            FillBetween fbP = ax.fillBetween(x, zeros, pos);
+            fbP.setColor(new Color(0x1F77B4)); fbP.setAlpha(0.5f);
+            FillBetween fbN = ax.fillBetween(x, neg, zeros);
+            fbN.setColor(new Color(0xD62728)); fbN.setAlpha(0.5f);
+            ax.setTitle(&quot;fill_between with zero baseline&quot;);
+        }
+
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="fill.html">← Filled Polygon</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="barchart.html">Grouped Bar Chart →</a>
+  </div>
+</div>
+</body>
+</html>

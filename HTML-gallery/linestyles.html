@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linestyles — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Linestyles</span>
+</div>
+<div class="container">
+  <h1>Linestyles</h1>
+  <div class="desc">Overview of solid, dashed, dotted and dash-dot linestyles.</div>
+  <div class="tags"><span>line</span><span>style</span></div>
+  <div class="demo-box">
+    <img src="images/linestyles.jpg" alt="linestyles" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — LinestylesExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.Line2D;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Linestyles&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/linestyles.html&quot;&gt;
+ * linestyles.html&lt;/a&gt;
+ *
+ * &lt;p&gt;The figure is split into two stacked sections:
+ * &lt;ol&gt;
+ *   &lt;li&gt;&lt;strong&gt;Named linestyles&lt;/strong&gt; — solid, dotted, dashed, dashdot.&lt;/li&gt;
+ *   &lt;li&gt;&lt;strong&gt;Parametrized linestyles&lt;/strong&gt; — thirteen dash patterns derived
+ *       from matplotlib&#x27;s (offset, on_off_seq) tuples, each mapped to a
+ *       float[] dash pattern for Java&#x27;s BasicStroke.&lt;/li&gt;
+ * &lt;/ol&gt;
+ *
+ * &lt;p&gt;&lt;strong&gt;Figure size:&lt;/strong&gt; 640 x 920 px.
+ */
+public class LinestylesExample {
+
+    /** Named linestyles (top panel). */
+    private static final String[] NAMED_LABELS = {
+        &quot;solid&quot;, &quot;dotted&quot;, &quot;dashed&quot;, &quot;dashdot&quot;
+    };
+
+    /** Dash patterns for named linestyles; null = solid. */
+    private static final float[][] NAMED_DASHES = {
+        null,
+        {2f,  4f},
+        {10f, 10f},
+        {10f, 6f, 2f, 6f}
+    };
+
+    /** Parametrized linestyles (bottom panel). */
+    private static final String[] PARAM_LABELS = {
+        &quot;loosely dotted&quot;,
+        &quot;dotted&quot;,
+        &quot;densely dotted&quot;,
+        &quot;long dash with offset&quot;,
+        &quot;loosely dashed&quot;,
+        &quot;dashed&quot;,
+        &quot;densely dashed&quot;,
+        &quot;loosely dashdotted&quot;,
+        &quot;dashdotted&quot;,
+        &quot;densely dashdotted&quot;,
+        &quot;dashdotdotted&quot;,
+        &quot;loosely dashdotdotted&quot;,
+        &quot;densely dashdotdotted&quot;
+    };
+
+    /**
+     * Dash patterns for the parametrized linestyles.
+     * Values are scaled from matplotlib point units for clarity.
+     */
+    private static final float[][] PARAM_DASHES = {
+        {2f,  20f},
+        {2f,  4f},
+        {2f,  2f},
+        {20f, 6f},
+        {10f, 20f},
+        {10f, 10f},
+        {10f, 2f},
+        {6f,  20f, 2f, 20f},
+        {6f,  10f, 2f, 10f},
+        {6f,  2f,  2f, 2f},
+        {6f,  10f, 2f, 10f, 2f, 10f},
+        {6f,  20f, 2f, 20f, 2f, 20f},
+        {6f,  2f,  2f, 2f,  2f, 2f}
+    };
+
+    private static final Color LINE_COLOR = new Color(0x1a, 0x1a, 0x2e);
+
+    /** Pixel width of the exported image. */
+    public static final int WIDTH  = 640;
+
+    /** Pixel height of the exported image. */
+    public static final int HEIGHT = 920;
+
+    /**
+     * Build and return the linestyles figure.
+     *
+     * &lt;p&gt;Two manually-positioned Axes panels:
+     * &lt;ul&gt;
+     *   &lt;li&gt;Top (y 57-95%) — four named linestyles.&lt;/li&gt;
+     *   &lt;li&gt;Bottom (y 3-55%) — thirteen parametrized linestyles.&lt;/li&gt;
+     * &lt;/ul&gt;
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        Figure fig = new Figure();
+
+        Axes axNamed = fig.addAxes(0.32, 0.57, 0.65, 0.37);
+        buildPanel(axNamed, NAMED_LABELS, NAMED_DASHES, &quot;Named linestyles&quot;);
+
+        Axes axParam = fig.addAxes(0.32, 0.03, 0.65, 0.51);
+        buildPanel(axParam, PARAM_LABELS, PARAM_DASHES, &quot;Parametrized linestyles&quot;);
+
+        return fig;
+    }
+
+    /**
+     * Populate an axes panel with one horizontal line per linestyle.
+     *
+     * @param ax      axes to populate
+     * @param labels  style names (become Y-tick labels)
+     * @param dashes  dash patterns (null = solid)
+     * @param title   panel title
+     */
+    private static void buildPanel(Axes ax, String[] labels,
+                                   float[][] dashes, String title) {
+        int n = labels.length;
+        for (int i = 0; i &lt; n; i++) {
+            Line2D line = ax.plot(new double[]{0.0, 1.0}, new double[]{i, i});
+            line.setColor(LINE_COLOR);
+            line.setLineWidth(1.8f);
+            line.setCapStyle(java.awt.BasicStroke.CAP_ROUND);
+            line.setDashPattern(dashes[i]);
+        }
+        ax.setYLim(-0.5, n - 0.5);
+        ax.setXLim(0.0, 1.0);
+        double[] yPos = new double[n];
+        for (int i = 0; i &lt; n; i++) yPos[i] = i;
+        ax.setYTickLabels(yPos, labels);
+        ax.setXTickMarksVisible(false);
+        ax.setXTickLabelsVisible(false);
+        ax.setYTickMarksVisible(false);
+        ax.setTitle(title);
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="lines_with_ticks_demo.html">← Lines with a Ticked Patheffect</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="marker_examples.html">Marker examples →</a>
+  </div>
+</div>
+</body>
+</html>

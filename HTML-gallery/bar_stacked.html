@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stacked Bar Chart — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Stacked Bar Chart</span>
+</div>
+<div class="container">
+  <h1>Stacked Bar Chart</h1>
+  <div class="desc">Stack multiple series using the bottom parameter.</div>
+  <div class="tags"><span>bar</span><span>stacked</span></div>
+  <div class="demo-box">
+    <img src="images/bar_stacked.jpg" alt="bar_stacked" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — BarStackedExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Bar;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Stacked Bar Chart&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/bar_stacked.html&quot;&gt;
+ * bar_stacked.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Each bar is composed of stacked segments — one segment per group.
+ * The {@code bottom} parameter shifts each successive segment upward to sit
+ * on top of the previous one.
+ */
+public class BarStackedExample {
+
+    /**
+     * Build and return the stacked bar chart figure.
+     *
+     * &lt;p&gt;Five categories each contain four stacked segments representing
+     * scores from four different groups.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        String[] categories = {&quot;Cat A&quot;, &quot;Cat B&quot;, &quot;Cat C&quot;, &quot;Cat D&quot;, &quot;Cat E&quot;};
+        double[][] segments = {
+            {20, 25, 30, 22, 28},   // group 1
+            {15, 18, 20, 17, 22},   // group 2
+            {10, 12, 15, 10, 12},   // group 3
+            { 8,  9, 10,  8, 10}    // group 4
+        };
+        Color[] colors = {
+            new Color(0x4C72B0), new Color(0xDD8452),
+            new Color(0x55A868), new Color(0xC44E52)
+        };
+        String[] labels = {&quot;Group 1&quot;, &quot;Group 2&quot;, &quot;Group 3&quot;, &quot;Group 4&quot;};
+
+        double[] x = DataGenerator.arange(categories.length);
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+
+        double[] bottom = new double[categories.length];
+        for (int g = 0; g &lt; segments.length; g++) {
+            Bar bar = ax.bar(x, segments[g], 0.6, bottom);
+            bar.setColor(colors[g]);
+            bar.setLabel(labels[g]);
+            // Accumulate bottom for the next segment
+            for (int i = 0; i &lt; bottom.length; i++) bottom[i] += segments[g][i];
+        }
+
+        ax.setXTickLabels(x, categories);
+        ax.setTitle(&quot;Stacked Bar Chart&quot;);
+        ax.setYLabel(&quot;Score&quot;);
+        ax.legend();
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="spectrum_demo.html">← Spectrum Representations</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="stackplot_demo.html">Stackplots and Streamgraphs →</a>
+  </div>
+</div>
+</body>
+</html>

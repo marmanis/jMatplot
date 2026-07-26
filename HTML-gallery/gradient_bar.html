@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bar Chart with Gradients — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Bar Chart with Gradients</span>
+</div>
+<div class="container">
+  <h1>Bar Chart with Gradients</h1>
+  <div class="desc">Gradient-filled bars using a colormap.</div>
+  <div class="tags"><span>bar</span><span>color</span></div>
+  <div class="demo-box">
+    <img src="images/gradient_bar.jpg" alt="gradient_bar" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — GradientBarExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Bar;
+import com.marmanis.jMatplot.core.Figure;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Gradient Bar&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/gradient_bar.html&quot;&gt;
+ * gradient_bar.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Simulates a gradient bar chart by stacking many thin bars, each shaded
+ * progressively from a dark base colour to a light highlight.
+ */
+public class GradientBarExample {
+
+    /**
+     * Build and return the gradient bar figure.
+     *
+     * &lt;p&gt;Four bars are rendered, each with a vertical colour gradient
+     * produced by stacking {@code N} thin sub-bars with interpolated colours.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        double[] heights = {0.8, 0.5, 0.95, 0.6};
+        Color[] baseColors = {
+            new Color(0x1F77B4), new Color(0xFF7F0E),
+            new Color(0x2CA02C), new Color(0xD62728)
+        };
+        int N = 50;   // gradient slices per bar
+
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+
+        for (int b = 0; b &lt; heights.length; b++) {
+            double totalH = heights[b];
+            double sliceH = totalH / N;
+            Color base = baseColors[b];
+            for (int k = 0; k &lt; N; k++) {
+                double frac = (double) k / (N - 1);
+                // Interpolate from base colour to white
+                int r = (int) (base.getRed()   + frac * (255 - base.getRed()));
+                int g = (int) (base.getGreen() + frac * (255 - base.getGreen()));
+                int bv = (int) (base.getBlue() + frac * (255 - base.getBlue()));
+                Color sliceColor = new Color(r, g, bv);
+                double yBot = k * sliceH;
+                Bar slice = ax.bar(new double[]{b}, new double[]{sliceH}, 0.6,
+                                   new double[]{yBot});
+                slice.setColor(sliceColor);
+            }
+        }
+
+        ax.setXLim(-0.5, heights.length - 0.5);
+        ax.setYLim(0, 1.0);
+        ax.setTitle(&quot;Gradient Bar&quot;);
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <span></span>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="bar_colors.html">Bar Color Demo →</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plotting Masked and NaN Values — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Plotting Masked and NaN Values</span>
+</div>
+<div class="container">
+  <h1>Plotting Masked and NaN Values</h1>
+  <div class="desc">Three ways to handle missing data points on the same curve: removing them (the line bridges the gap), masking them, and setting them to NaN (both leave a visible break).</div>
+  <div class="tags"><span>line</span><span>masked</span></div>
+  <div class="demo-box">
+    <img src="images/masked_demo.jpg" alt="masked_demo" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — MaskedDemoExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Plotting masked and NaN values&quot;
+ * gallery example.
+ *
+ * &lt;p&gt;See the full gallery at
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/masked_demo.html&quot;&gt;
+ * masked_demo.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Illustrates the three ways of handling missing data points on the same
+ * {@code cos(x)^3} curve (each scaled along x so the four curves don&#x27;t
+ * overlap): removing the points entirely (the line bridges the gap),
+ * masking them, and setting them to {@code NaN} (the latter two leave a
+ * visible break in the line).
+ *
+ * &lt;p&gt;{@code Line2D} has no built-in masked-array or NaN-aware gap handling,
+ * and feeding {@code NaN} into {@link Axes#plot} would corrupt that axes&#x27;
+ * auto-range tracking (its {@code xMin}/{@code xMax}/{@code yMin}/{@code
+ * yMax} use {@code Math.min}/{@code Math.max}, which propagate {@code NaN}
+ * once introduced). Both the &quot;masked&quot; and &quot;NaN&quot; curves are therefore
+ * reproduced identically and safely by splitting the data into contiguous
+ * runs of in-range points and drawing each run as its own {@code plot} call,
+ * which leaves the same visual gap without ever passing {@code NaN} to the
+ * axes.
+ */
+public class MaskedDemoExample {
+
+    /**
+     * Build and return the masked-and-NaN-values demo figure.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        double[] x = DataGenerator.linspace(-Math.PI / 2, Math.PI / 2, 31);
+        double[] y = DataGenerator.apply(x, v -&gt; Math.pow(Math.cos(v), 3));
+
+        boolean[] keep = new boolean[x.length];
+        for (int i = 0; i &lt; x.length; i++) keep[i] = y[i] &lt;= 0.7;
+
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+
+        // 1) No mask: every point plotted.
+        double[] x0 = DataGenerator.apply(x, v -&gt; v * 0.1);
+        plotLine(ax, x0, y, new Color(0xD3D3D3), &quot;No mask&quot;);
+
+        // 2) Points removed: the filtered points are still one continuous
+        //    line, so the curve bridges straight across the gap.
+        List&lt;Double&gt; xr = new ArrayList&lt;&gt;(), yr = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; x.length; i++) {
+            if (keep[i]) { xr.add(x[i] * 0.4); yr.add(y[i]); }
+        }
+        plotLine(ax, toArray(xr), toArray(yr), new Color(0x1F77B4), &quot;Points removed&quot;);
+
+        // 3) Masked values: same data, broken into a line per contiguous run.
+        double[] x2 = DataGenerator.apply(x, v -&gt; v * 0.7);
+        plotBroken(ax, x2, y, keep, new Color(0xFF7F0E), &quot;Masked values&quot;);
+
+        // 4) NaN values: identical break pattern to the masked case.
+        double[] x3 = DataGenerator.apply(x, v -&gt; v * 1.0);
+        plotBroken(ax, x3, y, keep, new Color(0x2CA02C), &quot;NaN values&quot;);
+
+        ax.setTitle(&quot;Masked and NaN data&quot;);
+        ax.legend();
+        return fig;
+    }
+
+    /** Plot one {@code &#x27;o-&#x27;}-style line/marker curve with the given label. */
+    private static void plotLine(Axes ax, double[] x, double[] y, Color color, String label) {
+        var line = ax.plot(x, y);
+        line.setColor(color);
+        line.setMarker(&quot;o&quot;);
+        line.setMarkerSize(5f);
+        line.setLabel(label);
+    }
+
+    /**
+     * Plot {@code (x, y)} as a sequence of separate lines, one per
+     * contiguous run of {@code keep[i] == true}, leaving a visible gap
+     * wherever {@code keep[i]} is false. Only the first run carries
+     * {@code label}, so the curve contributes a single legend entry.
+     */
+    private static void plotBroken(Axes ax, double[] x, double[] y, boolean[] keep,
+                                    Color color, String label) {
+        int n = x.length;
+        int i = 0;
+        boolean first = true;
+        while (i &lt; n) {
+            if (!keep[i]) { i++; continue; }
+            int j = i;
+            while (j + 1 &lt; n &amp;&amp; keep[j + 1]) j++;
+
+            double[] runX = new double[j - i + 1];
+            double[] runY = new double[j - i + 1];
+            System.arraycopy(x, i, runX, 0, runX.length);
+            System.arraycopy(y, i, runY, 0, runY.length);
+            plotLine(ax, runX, runY, color, first ? label : null);
+            first = false;
+
+            i = j + 1;
+        }
+    }
+
+    private static double[] toArray(List&lt;Double&gt; list) {
+        double[] arr = new double[list.size()];
+        for (int i = 0; i &lt; arr.length; i++) arr[i] = list.get(i);
+        return arr;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) {
+        createFigure().show();
+    }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="categorical_variables.html">← Plotting Categorical Variables</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="scatter_demo2.html">Scatter Demo →</a>
+  </div>
+</div>
+</body>
+</html>

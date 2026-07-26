@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>jMatplot Gallery — Home</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333;display:flex;flex-direction:column;min-height:100vh}
+header{background:#1a237e;color:white;padding:30px 40px;text-align:center}
+header h1{margin:0;font-size:32px}
+header p{margin:10px 0 0;opacity:.8;font-size:16px}
+.container{flex:1;max-width:900px;margin:50px auto;padding:0 20px;display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.nav-card{background:#fff;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;width:380px;box-shadow:0 4px 12px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+.nav-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.nav-card-thumb{height:180px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;display:flex;justify-content:center;align-items:center;padding:10px}
+.nav-card-body{padding:24px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.nav-card-body h2{margin:0 0 10px;font-size:20px;color:#1a237e}
+.nav-card-body p{margin:0;font-size:14px;color:#666;line-height:1.5}
+.nav-card-body .btn{display:inline-block;margin-top:20px;color:#1565c0;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>jMatplot Gallery</h1>
+  <p>A beautiful Java library inspired by Matplotlib, now with 3D plotting capabilities</p>
+</header>
+<div class="container">
+
+  <a href="lines_bars_markers.html" class="nav-card">
+    <div class="nav-card-thumb">
+      <canvas id="canvas2d" width="300" height="160" style="width:100%;height:160px"></canvas>
+    </div>
+    <div class="nav-card-body">
+      <div>
+        <h2>Lines, Bars, and Markers</h2>
+        <p>Explore standard 2D examples such as basic line plots, bar charts, custom markers, filled regions, and timelines.</p>
+      </div>
+      <span class="btn">View 2D Examples &rarr;</span>
+    </div>
+  </a>
+
+  <a href="threed.html" class="nav-card">
+    <div class="nav-card-thumb">
+      <canvas id="canvas3d" width="300" height="160" style="width:100%;height:160px"></canvas>
+    </div>
+    <div class="nav-card-body">
+      <div>
+        <h2>3D Examples</h2>
+        <p>Explore projected 3D examples including parametric spirals, wireframes, colormapped surfaces, 3D bar graphs, and voxel grids.</p>
+      </div>
+      <span class="btn">View 3D Examples &rarr;</span>
+    </div>
+  </a>
+
+</div>
+
+<script>
+// Draw preview on Canvas 2D
+(function(){
+  const c = document.getElementById('canvas2d');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  // Draw a 2D plot preview
+  ctx.strokeStyle='#1565c0'; ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let i=0; i<c.width; i++){
+    let x = i / c.width * 4 * Math.PI;
+    let y = 80 + Math.sin(x) * 45;
+    if(i===0) ctx.moveTo(i, y);
+    else ctx.lineTo(i, y);
+  }
+  ctx.stroke();
+  
+  ctx.fillStyle='#ff7f0e';
+  for(let i=0; i<c.width; i+=40){
+    let x = i / c.width * 4 * Math.PI;
+    let y = 80 + Math.sin(x) * 45;
+    ctx.beginPath();
+    ctx.arc(i, y, 4, 0, 2*Math.PI);
+    ctx.fill();
+  }
+})();
+
+// Draw preview on Canvas 3D
+(function(){
+  const c = document.getElementById('canvas3d');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle='#f5f5f5'; ctx.fillRect(0,0,c.width,c.height);
+  
+  const project = (x, y, z) => {
+    return {
+      x: 150 + x * 20 - y * 20,
+      y: 90 - z * 24 + x * 10 + y * 10
+    };
+  };
+  
+  // Draw a wireframe 3D grid
+  ctx.strokeStyle='#2ca02c'; ctx.lineWidth=1;
+  for(let i=-3; i<=3; i++){
+    ctx.beginPath();
+    for(let j=-3; j<=3; j++){
+      let z = Math.sin(Math.sqrt(i*i + j*j));
+      let p = project(i, j, z);
+      if(j===-3) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+    
+    ctx.beginPath();
+    for(let j=-3; j<=3; j++){
+      let z = Math.sin(Math.sqrt(j*j + i*i));
+      let p = project(j, i, z);
+      if(j===-3) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+})();
+</script>
+</body>
+</html>

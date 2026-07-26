@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Surface (Checkerboard) — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="threed.html">3D Gallery</a>
+  <span style="color:#aaa">&rsaquo;</span>
+  <span style="font-size:14px">3D Surface (Checkerboard)</span>
+</div>
+<div class="container">
+  <h1>3D Surface (Checkerboard)</h1>
+  <div class="desc">Surface shaded with an alternating checkerboard pattern.</div>
+  <div class="tags"><span>surface</span></div>
+  <div class="demo-box">
+    <img src="images/surface3d_checkerboard.jpg" alt="surface3d_checkerboard" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — Surface3DCheckerboardPlot.java</h3>
+      <pre><code>package com.marmanis.jMatplot.examples.threed;
+
+import com.marmanis.jMatplot.core.*;
+import com.marmanis.jMatplot.data.DataGenerator;
+import javax.swing.*;
+import java.awt.Color;
+
+/**
+ * Auto-generated 3D example based on jMatplot.
+ */
+public class Surface3DCheckerboardPlot {
+
+    public static Figure create() {
+
+        Figure fig = new Figure();
+        Axes3D ax = fig.addAxes3D();
+        int n = 20;
+        double[][] X = new double[n][n];
+        double[][] Y = new double[n][n];
+        double[][] Z = new double[n][n];
+        for(int i=0; i&lt;n; i++) {
+            for(int j=0; j&lt;n; j++) {
+                X[i][j] = -2 + 4.0 * i / (n - 1);
+                Y[i][j] = -2 + 4.0 * j / (n - 1);
+                Z[i][j] = Math.cos(X[i][j]) * Math.sin(Y[i][j]);
+            }
+        }
+        Surface3D surf = ax.plotSurface(X, Y, Z);
+        surf.setCheckerboard(true);
+        surf.setCheckerColors(Color.WHITE, new Color(0, 128, 128));
+        ax.setTitle(&quot;3D Surface (Checkerboard)&quot;);
+    
+        return fig;
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame frame = new JFrame(&quot;Surface3DCheckerboardPlot&quot;);
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.add(new PlotPanel(create()));
+            frame.setSize(640, 480);
+            frame.setVisible(true);
+        });
+    }
+}
+</code></pre>
+  </div>
+  <div class="nav-row">
+    <a href="surface3d_color.html">&larr; 3D Surface (Solid Color)</a>
+    <a href="threed.html">&uarr; 3D Gallery Index</a>
+    <a href="surface3d_radial.html">3D Surface (Polar Coordinates) &rarr;</a>
+  </div>
+</div>
+</body>
+</html>

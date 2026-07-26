@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spectrum Representations — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Spectrum Representations</span>
+</div>
+<div class="container">
+  <h1>Spectrum Representations</h1>
+  <div class="desc">A noisy 2 Hz sine wave shown as a time signal alongside its magnitude, log-magnitude, phase, and angle spectra, computed via a windowed DFT.</div>
+  <div class="tags"><span>spectrum</span><span>signal</span></div>
+  <div class="demo-box">
+    <img src="images/spectrum_demo.jpg" alt="spectrum_demo" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — SpectrumDemoExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.data.DataGenerator;
+import com.marmanis.jMatplot.data.Spectrum;
+
+import java.awt.Color;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Spectrum representations&quot; gallery
+ * example.
+ *
+ * &lt;p&gt;See the full gallery at
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/spectrum_demo.html&quot;&gt;
+ * spectrum_demo.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Reproduces the real example&#x27;s {@code subplot_mosaic} layout — a full
+ * width &quot;Signal&quot; panel on top, with four spectrum panels below it in a 2×2
+ * grid (Magnitude Spectrum, Log. Magnitude Spectrum, Phase Spectrum, Angle
+ * Spectrum) — built on the spectral helpers in {@link Spectrum}, since
+ * {@code Axes} has no native {@code magnitude_spectrum}/{@code
+ * angle_spectrum}/{@code phase_spectrum} methods.
+ *
+ * &lt;p&gt;The signal is a 2 Hz sine wave plus colored noise (white noise passed
+ * through a decaying-exponential FIR filter), exactly as in the original.
+ */
+public class SpectrumDemoExample {
+
+    /** Pixel width of the exported image (square, matching mpl&#x27;s {@code figsize=(7,7)}). */
+    public static final int WIDTH = 700;
+    /** Pixel height of the exported image. */
+    public static final int HEIGHT = 700;
+
+    /**
+     * Build and return the spectrum-representations figure.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        double dt = 0.01;
+        double fs = 1.0 / dt;
+        double[] t = DataGenerator.arange(0.0, 10.0, dt);
+        int n = t.length;
+
+        double[] noise = DataGenerator.normalRandom(0L, 0.0, 1.0, n);
+        double[] r = DataGenerator.apply(t, v -&gt; Math.exp(-v / 0.05));
+        double[] coloredNoise = new double[n];
+        for (int i = 0; i &lt; n; i++) {
+            double sum = 0;
+            for (int k = 0; k &lt;= i; k++) sum += noise[k] * r[i - k];
+            coloredNoise[i] = sum * dt;
+        }
+
+        double[] s = new double[n];
+        for (int i = 0; i &lt; n; i++) s[i] = 0.1 * Math.sin(4 * Math.PI * t[i]) + coloredNoise[i];
+
+        Color c0 = new Color(0x1F77B4);
+        Color c1 = new Color(0xFF7F0E);
+        Color c2 = new Color(0x2CA02C);
+
+        double padX = 0.07, padY = 0.06, signalGap = 0.11;
+        double cellW = (1.0 - 3 * padX) / 2.0;
+        double cellH = (1.0 - 3 * padY - signalGap) / 3.0;
+        double rowBottom2 = padY;                             // phase / angle
+        double rowBottom1 = 2 * padY + cellH;                 // magnitude / log_magnitude
+        double rowBottom0 = 2 * padY + 2 * cellH + signalGap; // signal (top, spans both columns)
+        double col0 = padX;
+        double col1 = padX + cellW + padX;
+
+        Figure fig = new Figure();
+
+        Axes signal = fig.addAxes(col0, rowBottom0, 1.0 - 2 * padX, cellH);
+        signal.plot(t, s).setColor(c0);
+        signal.setTitle(&quot;Signal&quot;);
+        signal.setXLabel(&quot;Time (s)&quot;);
+        signal.setYLabel(&quot;Amplitude&quot;);
+
+        double[][] mag = Spectrum.magnitudeSpectrum(s, fs);
+        Axes magnitude = fig.addAxes(col0, rowBottom1, cellW, cellH);
+        magnitude.plot(mag[0], mag[1]).setColor(c1);
+        magnitude.setTitle(&quot;Magnitude Spectrum&quot;);
+
+        double[][] magDb = Spectrum.magnitudeSpectrumDb(s, fs);
+        Axes logMagnitude = fig.addAxes(col1, rowBottom1, cellW, cellH);
+        logMagnitude.plot(magDb[0], magDb[1]).setColor(c1);
+        logMagnitude.setTitle(&quot;Log. Magnitude Spectrum&quot;);
+
+        double[][] phase = Spectrum.phaseSpectrum(s, fs);
+        Axes phaseAx = fig.addAxes(col0, rowBottom2, cellW, cellH);
+        phaseAx.plot(phase[0], phase[1]).setColor(c2);
+        phaseAx.setTitle(&quot;Phase Spectrum&quot;);
+
+        double[][] angle = Spectrum.angleSpectrum(s, fs);
+        Axes angleAx = fig.addAxes(col1, rowBottom2, cellW, cellH);
+        angleAx.plot(angle[0], angle[1]).setColor(c2);
+        angleAx.setTitle(&quot;Angle Spectrum&quot;);
+
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) {
+        createFigure().show();
+    }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="simple_plot.html">← Simple Plot</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="bar_stacked.html">Stacked Bar Chart →</a>
+  </div>
+</div>
+</body>
+</html>

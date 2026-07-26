@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fill Between with Alpha — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Fill Between with Alpha</span>
+</div>
+<div class="container">
+  <h1>Fill Between with Alpha</h1>
+  <div class="desc">Semi-transparent fill_between to show uncertainty bands.</div>
+  <div class="tags"><span>fill</span><span>alpha</span></div>
+  <div class="demo-box">
+    <img src="images/fill_between_alpha.jpg" alt="fill_between_alpha" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — FillBetweenAlphaExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.FillBetween;
+import com.marmanis.jMatplot.core.Line2D;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+import java.util.Random;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Fill Between and Alpha&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/fill_between_alpha.html&quot;&gt;
+ * fill_between_alpha.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Demonstrates using {@link Axes#fillBetween} with alpha transparency to
+ * overlay multiple shaded confidence bands on the same axes without obscuring
+ * each other.
+ */
+public class FillBetweenAlphaExample {
+
+    /**
+     * Build and return the fill-between-alpha figure.
+     *
+     * &lt;p&gt;Three panels stacked vertically, each showing a mean signal with
+     * ±1σ and ±2σ confidence bands shaded at different alpha levels.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        Figure fig = new Figure();
+        Axes[][] grid = fig.subplots(3, 1);
+
+        Random rng = new Random(42);
+        int n = 80;
+        double[] x = DataGenerator.linspace(0, 2 * Math.PI, n);
+
+        Color[] bandColors = {
+            new Color(0x1F77B4), new Color(0xFF7F0E), new Color(0x2CA02C)
+        };
+        String[] titles = {
+            &quot;\u03bc ± 1σ  (alpha=0.4)&quot;,
+            &quot;\u03bc ± 2σ  (alpha=0.3)&quot;,
+            &quot;Both confidence bands (alpha=0.2)&quot;
+        };
+
+        for (int p = 0; p &lt; 3; p++) {
+            Axes ax = grid[p][0];
+            double[] mean = DataGenerator.apply(x, v -&gt; Math.sin(v) + 0.1 * rng.nextGaussian());
+            double[] std  = new double[n];
+            for (int i = 0; i &lt; n; i++) std[i] = 0.1 + 0.05 * Math.abs(rng.nextGaussian());
+
+            Line2D l = ax.plot(x, mean);
+            l.setColor(bandColors[p]);
+            l.setLineWidth(1.5f);
+
+            double[] lo1 = new double[n], hi1 = new double[n];
+            double[] lo2 = new double[n], hi2 = new double[n];
+            for (int i = 0; i &lt; n; i++) {
+                lo1[i] = mean[i] - std[i];       hi1[i] = mean[i] + std[i];
+                lo2[i] = mean[i] - 2 * std[i];   hi2[i] = mean[i] + 2 * std[i];
+            }
+
+            FillBetween fb1 = ax.fillBetween(x, lo1, hi1);
+            fb1.setColor(bandColors[p]);
+            fb1.setAlpha(0.4f);
+
+            if (p &gt;= 1) {
+                FillBetween fb2 = ax.fillBetween(x, lo2, hi2);
+                fb2.setColor(bandColors[p]);
+                fb2.setAlpha(0.2f);
+            }
+
+            ax.setTitle(&quot;Fill Between Alpha — panel &quot; + (p + 1));
+        }
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="fill_area_between_curves.html">← Fill area between curves</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="fill.html">Filled Polygon →</a>
+  </div>
+</div>
+</body>
+</html>

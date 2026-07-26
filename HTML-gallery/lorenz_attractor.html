@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lorenz Attractor — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="threed.html">3D Gallery</a>
+  <span style="color:#aaa">&rsaquo;</span>
+  <span style="font-size:14px">Lorenz Attractor</span>
+</div>
+<div class="container">
+  <h1>Lorenz Attractor</h1>
+  <div class="desc">Visualizes the famous chaotic Lorenz system in 3D.</div>
+  <div class="tags"><span>line</span><span>basic</span></div>
+  <div class="demo-box">
+    <img src="images/lorenz_attractor.jpg" alt="lorenz_attractor" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — LorenzAttractorPlot.java</h3>
+      <pre><code>package com.marmanis.jMatplot.examples.threed;
+
+import com.marmanis.jMatplot.core.*;
+import com.marmanis.jMatplot.data.DataGenerator;
+import javax.swing.*;
+import java.awt.Color;
+
+/**
+ * Auto-generated 3D example based on jMatplot.
+ */
+public class LorenzAttractorPlot {
+
+    public static Figure create() {
+
+        Figure fig = new Figure();
+        Axes3D ax = fig.addAxes3D();
+        int n = 1000;
+        double[] x = new double[n];
+        double[] y = new double[n];
+        double[] z = new double[n];
+        double cx = 0.1, cy = 0.0, cz = 0.0;
+        double dt = 0.01;
+        double sigma = 10.0, rho = 28.0, beta = 8.0/3.0;
+        for (int i = 0; i &lt; n; i++) {
+            double dx = sigma * (cy - cx);
+            double dy = cx * (rho - cz) - cy;
+            double dz = cx * cy - beta * cz;
+            cx += dx * dt;
+            cy += dy * dt;
+            cz += dz * dt;
+            x[i] = cx;
+            y[i] = cy;
+            z[i] = cz;
+        }
+        ax.plot3D(x, y, z, &quot;m-&quot;);
+        ax.setTitle(&quot;Lorenz Attractor&quot;);
+    
+        return fig;
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; {
+            JFrame frame = new JFrame(&quot;LorenzAttractorPlot&quot;);
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.add(new PlotPanel(create()));
+            frame.setSize(640, 480);
+            frame.setVisible(true);
+        });
+    }
+}
+</code></pre>
+  </div>
+  <div class="nav-row">
+    <a href="lines3d.html">&larr; Parametric Curve</a>
+    <a href="threed.html">&uarr; 3D Gallery Index</a>
+    <a href="mixed_subplots.html">Mixed Subplots &rarr;</a>
+  </div>
+</div>
+</body>
+</html>

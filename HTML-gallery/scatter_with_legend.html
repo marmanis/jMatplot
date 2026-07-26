@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scatter with Legend — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Scatter with Legend</span>
+</div>
+<div class="container">
+  <h1>Scatter with Legend</h1>
+  <div class="desc">One scatter per category for a clean legend.</div>
+  <div class="tags"><span>scatter</span><span>legend</span></div>
+  <div class="demo-box">
+    <img src="images/scatter_with_legend.jpg" alt="scatter_with_legend" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — ScatterWithLegendExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.Scatter;
+import com.marmanis.jMatplot.data.DataGenerator;
+
+import java.awt.Color;
+import java.util.Random;
+
+/**
+ * jMatplot equivalent of the matplotlib &quot;Scatter with Legend&quot; gallery example.
+ *
+ * &lt;p&gt;See:
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/scatter_with_legend.html&quot;&gt;
+ * scatter_with_legend.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Demonstrates combining a scatter plot with a legend.  Each of five species
+ * (groups) is given a distinct colour; the legend identifies each group.
+ */
+public class ScatterWithLegendExample {
+
+    /**
+     * Build and return the scatter-with-legend figure.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        String[] species = {&quot;setosa&quot;, &quot;versicolor&quot;, &quot;virginica&quot;, &quot;formosa&quot;, &quot;pallida&quot;};
+        Color[] colors = {
+            new Color(0x1F77B4), new Color(0xFF7F0E), new Color(0x2CA02C),
+            new Color(0xD62728), new Color(0x9467BD)
+        };
+        double[] cx = {0.2, 0.5, 0.8, 0.35, 0.65};
+        double[] cy = {0.3, 0.6, 0.4, 0.7, 0.2};
+
+        Random rng = new Random(42);
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+
+        for (int s = 0; s &lt; species.length; s++) {
+            int n = 40;
+            double[] x = new double[n], y = new double[n], sz = new double[n];
+            for (int i = 0; i &lt; n; i++) {
+                x[i] = cx[s] + rng.nextGaussian() * 0.07;
+                y[i] = cy[s] + rng.nextGaussian() * 0.07;
+                sz[i] = 30 + rng.nextDouble() * 70;
+            }
+            Color c = colors[s];
+            Color withAlpha = new Color(c.getRed(), c.getGreen(), c.getBlue(), 160);
+            Scatter sc = ax.scatter(x, y, sz, new Color[]{withAlpha});
+            sc.setLabel(species[s]);
+        }
+
+        ax.setXLim(0, 1);
+        ax.setYLim(0, 1);
+        ax.setTitle(&quot;Scatter with Legend&quot;);
+        ax.legend();
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) { createFigure().show(); }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="scatter_hist.html">← Scatter with Histograms</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="selective_filling_horizontal_regions.html">Selective filling of horizontal regions →</a>
+  </div>
+</div>
+</body>
+</html>

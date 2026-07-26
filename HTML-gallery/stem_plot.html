@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stem Plot — jMatplot Gallery</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:#fafafa;color:#333}
+.topbar{background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 30px;display:flex;align-items:center;gap:20px}
+.topbar a{color:#1565c0;text-decoration:none;font-size:14px}
+.topbar a:hover{text-decoration:underline}
+.topbar .title{font-weight:600;font-size:18px;color:#1a237e}
+.container{max-width:1000px;margin:30px auto;padding:0 20px}
+h1{font-size:22px;margin-bottom:4px}
+.desc{color:#666;margin-bottom:20px;font-size:14px}
+.tags span{display:inline-block;background:#e3f2fd;color:#1565c0;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px}
+.demo-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin:24px 0;text-align:center}
+.code-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden}
+.code-box h3{margin:0;padding:10px 16px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;font-size:13px;color:#555}
+pre{margin:0;padding:14px;overflow-x:auto;overflow-y:auto;max-height:600px;font-size:12px;line-height:1.5;background:#fefefe}
+.nav-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:16px;border-top:1px solid #eee}
+.nav-row a{color:#1565c0;text-decoration:none;font-size:14px}
+.nav-row a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="title">jMatplot</span>
+  <a href="index.html">Gallery</a>
+  <span style="color:#aaa">›</span>
+  <span style="font-size:14px">Stem Plot</span>
+</div>
+<div class="container">
+  <h1>Stem Plot</h1>
+  <div class="desc">Vertical lines from a baseline to each point, with a marker at the tip.</div>
+  <div class="tags"><span>stem</span><span>markers</span></div>
+  <div class="demo-box">
+    <img src="images/stem_plot.jpg" alt="stem_plot" style="max-width:100%;border-radius:4px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+  </div>
+  <div class="code-box">
+      <h3>Java (jMatplot) — StemPlotExample.java</h3>
+      <pre><code>package com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
+
+import com.marmanis.jMatplot.core.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.Line2D;
+import com.marmanis.jMatplot.core.Scatter;
+import com.marmanis.jMatplot.data.DataGenerator;
+import java.awt.Color;
+/**
+ * jMatplot equivalent of the matplotlib &quot;Stem Plot&quot; gallery example.
+ *
+ * &lt;p&gt;See the full gallery at
+ * &lt;a href=&quot;https://matplotlib.org/stable/gallery/lines_bars_and_markers/stem_plot.html&quot;&gt;
+ * stem_plot.html&lt;/a&gt;
+ *
+ * &lt;p&gt;Call {@link #createFigure()} to obtain a configured {@link Figure}
+ * that can be displayed with {@code fig.show()} or saved with
+ * {@code fig.savefig(path, width, height)}.
+ */
+public class StemPlotExample {
+
+    /**
+     * Build and return the stem-plot figure.
+     * Plots {@code e^{sin(x)}} with vertical stems and circular markers.
+     *
+     * @return configured Figure
+     */
+    public static Figure createFigure() {
+        double[] x = DataGenerator.linspace(0.1, 2 * Math.PI, 30);
+        double[] y = DataGenerator.apply(x, v -&gt; Math.exp(Math.sin(v)));
+        Figure fig = new Figure();
+        Axes ax = fig.addAxes();
+        for (int i = 0; i &lt; x.length; i++) {
+            Line2D stem = ax.plot(
+                    new double[]{x[i], x[i]},
+                    new double[]{0,    y[i]});
+            stem.setColor(new Color(0x4C72B0));
+        }
+        Scatter tips = ax.scatter(x, y);
+        tips.setColor(new Color(0x1F77B4));
+        tips.setMarker(&quot;o&quot;);
+        ax.hlines(new double[]{0}, x[0], x[x.length - 1]);
+        ax.setTitle(&quot;Stem Plot&quot;);
+        return fig;
+    }
+
+    /** Entry point for standalone execution. */
+    public static void main(String[] args) {
+        createFigure().show();
+    }
+}
+</code></pre>
+    </div>
+  <div class="nav-row">
+    <a href="scatter_star_poly.html">← Star Polygon Scatter</a>
+    <a href="index.html">↑ Gallery Index</a>
+    <a href="step_demo.html">Step Demo →</a>
+  </div>
+</div>
+</body>
+</html>
