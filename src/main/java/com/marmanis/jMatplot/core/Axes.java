@@ -1,6 +1,7 @@
 package com.marmanis.jMatplot.core;
 
 import com.marmanis.jMatplot.backend.Backend;
+import com.marmanis.jMatplot.data.DataGenerator;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -976,20 +977,115 @@ public class Axes extends Artist {
 
     /**
      * Draw contour lines.
-     *
-     * @param Z      2-D data
-     * @param levels contour levels
-     * @return the created {@link ContourArtist}
      */
     public ContourArtist contour(double[][] Z, double[] levels) {
         ContourArtist c = new ContourArtist(Z, levels, false);
+        double[] x = new double[Z[0].length];
+        for (int j = 0; j < x.length; j++) x[j] = j;
+        double[] y = new double[Z.length];
+        for (int i = 0; i < y.length; i++) y[i] = i;
+        updateLimits(x, y);
         addArtist(c);
         return c;
     }
 
     /** Draw filled contours. */
     public ContourArtist contourf(double[][] Z) {
-        ContourArtist c = new ContourArtist(Z, new double[]{0.0}, true);
+        double zMin = Double.POSITIVE_INFINITY;
+        double zMax = Double.NEGATIVE_INFINITY;
+        for (double[] row : Z) {
+            for (double val : row) {
+                if (val < zMin) zMin = val;
+                if (val > zMax) zMax = val;
+            }
+        }
+        double[] levels = DataGenerator.linspace(zMin, zMax, 10);
+        ContourArtist c = new ContourArtist(Z, levels, true);
+        double[] x = new double[Z[0].length];
+        for (int j = 0; j < x.length; j++) x[j] = j;
+        double[] y = new double[Z.length];
+        for (int i = 0; i < y.length; i++) y[i] = i;
+        updateLimits(x, y);
+        addArtist(c);
+        return c;
+    }
+
+    public ContourArtist contour(double[] x, double[] y, double[][] Z) {
+        double zMin = Double.POSITIVE_INFINITY;
+        double zMax = Double.NEGATIVE_INFINITY;
+        for (double[] row : Z) {
+            for (double val : row) {
+                if (val < zMin) zMin = val;
+                if (val > zMax) zMax = val;
+            }
+        }
+        double[] levels = DataGenerator.linspace(zMin, zMax, 10);
+        return contour(x, y, Z, levels);
+    }
+
+    public ContourArtist contour(double[] x, double[] y, double[][] Z, double[] levels) {
+        ContourArtist c = new ContourArtist(x, y, Z, levels, false);
+        updateLimits(x, y);
+        addArtist(c);
+        return c;
+    }
+
+    public ContourArtist contour(double[][] X, double[][] Y, double[][] Z) {
+        double zMin = Double.POSITIVE_INFINITY;
+        double zMax = Double.NEGATIVE_INFINITY;
+        for (double[] row : Z) {
+            for (double val : row) {
+                if (val < zMin) zMin = val;
+                if (val > zMax) zMax = val;
+            }
+        }
+        double[] levels = DataGenerator.linspace(zMin, zMax, 10);
+        return contour(X, Y, Z, levels);
+    }
+
+    public ContourArtist contour(double[][] X, double[][] Y, double[][] Z, double[] levels) {
+        ContourArtist c = new ContourArtist(X, Y, Z, levels, false);
+        updateLimits(X, Y);
+        addArtist(c);
+        return c;
+    }
+
+    public ContourArtist contourf(double[] x, double[] y, double[][] Z) {
+        double zMin = Double.POSITIVE_INFINITY;
+        double zMax = Double.NEGATIVE_INFINITY;
+        for (double[] row : Z) {
+            for (double val : row) {
+                if (val < zMin) zMin = val;
+                if (val > zMax) zMax = val;
+            }
+        }
+        double[] levels = DataGenerator.linspace(zMin, zMax, 10);
+        return contourf(x, y, Z, levels);
+    }
+
+    public ContourArtist contourf(double[] x, double[] y, double[][] Z, double[] levels) {
+        ContourArtist c = new ContourArtist(x, y, Z, levels, true);
+        updateLimits(x, y);
+        addArtist(c);
+        return c;
+    }
+
+    public ContourArtist contourf(double[][] X, double[][] Y, double[][] Z) {
+        double zMin = Double.POSITIVE_INFINITY;
+        double zMax = Double.NEGATIVE_INFINITY;
+        for (double[] row : Z) {
+            for (double val : row) {
+                if (val < zMin) zMin = val;
+                if (val > zMax) zMax = val;
+            }
+        }
+        double[] levels = DataGenerator.linspace(zMin, zMax, 10);
+        return contourf(X, Y, Z, levels);
+    }
+
+    public ContourArtist contourf(double[][] X, double[][] Y, double[][] Z, double[] levels) {
+        ContourArtist c = new ContourArtist(X, Y, Z, levels, true);
+        updateLimits(X, Y);
         addArtist(c);
         return c;
     }
@@ -1005,15 +1101,79 @@ public class Axes extends Artist {
      */
     public QuiverArtist quiver(double[][] X, double[][] Y, double[][] U, double[][] V) {
         QuiverArtist q = new QuiverArtist(X, Y, U, V);
+        updateLimits(X, Y);
         addArtist(q);
         return q;
+    }
+
+    public QuiverArtist quiver(double[][] X, double[][] Y, double[][] U, double[][] V, double[][] C) {
+        QuiverArtist q = new QuiverArtist(X, Y, U, V, C);
+        updateLimits(X, Y);
+        addArtist(q);
+        return q;
+    }
+
+    public StreamplotArtist streamplot(double[] x, double[] y, double[][] U, double[][] V) {
+        StreamplotArtist s = new StreamplotArtist(x, y, U, V);
+        updateLimits(x, y);
+        addArtist(s);
+        return s;
     }
 
     /** Add a colorbar (stub — not yet rendered). */
     public void colorbar(Object pcm, String label) { /* placeholder */ }
 
-    /** Plot an unstructured triangular grid (stub). */
-    public TriArtist tricontour(double[] x, double[] y, double[] z) { return null; }
+    public TriContourArtist tricontour(double[] x, double[] y, double[] z) {
+        double zMin = Double.POSITIVE_INFINITY;
+        double zMax = Double.NEGATIVE_INFINITY;
+        for (double val : z) {
+            if (val < zMin) zMin = val;
+            if (val > zMax) zMax = val;
+        }
+        double[] levels = DataGenerator.linspace(zMin, zMax, 10);
+        return tricontour(x, y, z, levels);
+    }
+
+    public TriContourArtist tricontour(double[] x, double[] y, double[] z, double[] levels) {
+        Triangulation tri = new Triangulation(x, y);
+        TriContourArtist tc = new TriContourArtist(x, y, z, tri.getTriangles(), levels, false);
+        updateLimits(x, y);
+        addArtist(tc);
+        return tc;
+    }
+
+    public TriContourArtist tricontour(double[] x, double[] y, double[] z, int[][] triangles, double[] levels) {
+        TriContourArtist tc = new TriContourArtist(x, y, z, triangles, levels, false);
+        updateLimits(x, y);
+        addArtist(tc);
+        return tc;
+    }
+
+    public TriContourArtist tricontourf(double[] x, double[] y, double[] z) {
+        double zMin = Double.POSITIVE_INFINITY;
+        double zMax = Double.NEGATIVE_INFINITY;
+        for (double val : z) {
+            if (val < zMin) zMin = val;
+            if (val > zMax) zMax = val;
+        }
+        double[] levels = DataGenerator.linspace(zMin, zMax, 10);
+        return tricontourf(x, y, z, levels);
+    }
+
+    public TriContourArtist tricontourf(double[] x, double[] y, double[] z, double[] levels) {
+        Triangulation tri = new Triangulation(x, y);
+        TriContourArtist tc = new TriContourArtist(x, y, z, tri.getTriangles(), levels, true);
+        updateLimits(x, y);
+        addArtist(tc);
+        return tc;
+    }
+
+    public TriContourArtist tricontourf(double[] x, double[] y, double[] z, int[][] triangles, double[] levels) {
+        TriContourArtist tc = new TriContourArtist(x, y, z, triangles, levels, true);
+        updateLimits(x, y);
+        addArtist(tc);
+        return tc;
+    }
 
     // ── Artist management ────────────────────────────────────────────────────
 

@@ -11,6 +11,7 @@ import com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.MarkeveryZ
 import com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.MarkeveryPolarExample;
 import com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.MarkerExamplesExample;
 import com.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.SpectrumDemoExample;
+import com.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.*;
 
 import java.awt.*;
 import java.io.File;
@@ -338,6 +339,20 @@ public class GalleryRenderer {
                 return spectrumDemo();
             case "step_vs_stairs":
                 return stepVsStairs();
+            case "contour_demo":
+                return contourDemo();
+            case "irregulardatagrid":
+                return irregularDataGrid();
+            case "contour_label_demo":
+                return contourLabelDemo();
+            case "quiver_simple_demo":
+                return quiverSimpleDemo();
+            case "quiver_demo":
+                return quiverDemo();
+            case "streamplots":
+                return streamplots();
+            case "streamline_computation":
+                return streamlineComputation();
             default:
                 return null;
         }
@@ -582,6 +597,34 @@ public class GalleryRenderer {
                 .StepVsStairsExample.createFigure();
     }
 
+    static Figure contourDemo() {
+        return new ContourDemo().create();
+    }
+
+    static Figure irregularDataGrid() {
+        return new IrregularDataGrid().create();
+    }
+
+    static Figure contourLabelDemo() {
+        return new ContourLabelDemo().create();
+    }
+
+    static Figure quiverSimpleDemo() {
+        return new QuiverSimpleDemo().create();
+    }
+
+    static Figure quiverDemo() {
+        return new QuiverDemo().create();
+    }
+
+    static Figure streamplots() {
+        return new Streamplots().create();
+    }
+
+    static Figure streamlineComputation() {
+        return new StreamlineComputation().create();
+    }
+
     // ─── slug list ───────────────────────────────────────────────────────────
 
     private static String[][] examples() {
@@ -604,6 +647,8 @@ public class GalleryRenderer {
                 {"timeline"}, {"vline_hline_demo"}, {"span_regions"}, {"stem_plot"},
                 {"categorical_variables"}, {"masked_demo"}, {"spectrum_demo"},
                 {"step_vs_stairs"},
+                {"contour_demo"}, {"irregulardatagrid"}, {"contour_label_demo"},
+                {"quiver_simple_demo"}, {"quiver_demo"}, {"streamplots"}, {"streamline_computation"},
         };
     }
 }

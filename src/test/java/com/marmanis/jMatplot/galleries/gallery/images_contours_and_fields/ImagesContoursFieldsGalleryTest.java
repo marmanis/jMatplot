@@ -226,4 +226,37 @@ public class ImagesContoursFieldsGalleryTest {
         assertNotNull(fig.getTitle());
     }
 
+    /** Verify IrregularDataGrid creates a valid Figure. */
+    @Test
+    public void testIrregularDataGrid() {
+        Figure fig = new com.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.IrregularDataGrid().create();
+        assertNotNull(fig, "IrregularDataGrid.create() should not return null");
+        assertFalse(fig.getAxes().isEmpty(), "IrregularDataGrid should have at least one Axes");
+    }
+
+    /** Verify Triangulation Delaunay computation. */
+    @Test
+    public void testDelaunayTriangulation() {
+        double[] x = new double[]{0, 2, 0, 2, 1};
+        double[] y = new double[]{0, 0, 2, 2, 1};
+        com.marmanis.jMatplot.core.Triangulation tri = new com.marmanis.jMatplot.core.Triangulation(x, y);
+        assertNotNull(tri.getTriangles());
+        assertTrue(tri.getTriangles().length > 0, "Should generate triangles for 5 points");
+    }
+
+    /** Verify Streamplots creates a valid Figure. */
+    @Test
+    public void testStreamplots() {
+        Figure fig = new com.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.Streamplots().create();
+        assertNotNull(fig, "Streamplots.create() should not return null");
+        assertFalse(fig.getAxes().isEmpty(), "Streamplots should have at least one Axes");
+    }
+
+    /** Verify StreamlineComputation creates a valid Figure. */
+    @Test
+    public void testStreamlineComputation() {
+        Figure fig = new com.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.StreamlineComputation().create();
+        assertNotNull(fig, "StreamlineComputation.create() should not return null");
+        assertFalse(fig.getAxes().isEmpty(), "StreamlineComputation should have at least one Axes");
+    }
 }
