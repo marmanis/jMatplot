@@ -10,9 +10,9 @@ import java.util.List;
  */
 public class Surface3D extends Artist implements Artist3D {
 
-    private final double[][] xData;
-    private final double[][] yData;
-    private final double[][] zData;
+    private double[][] xData;
+    private double[][] yData;
+    private double[][] zData;
     private final boolean wireframe;
 
     private int rstride = 1;
@@ -38,6 +38,10 @@ public class Surface3D extends Artist implements Artist3D {
     public double[][] getXData() { return xData; }
     public double[][] getYData() { return yData; }
     public double[][] getZData() { return zData; }
+
+    public void setXData(double[][] xData) { this.xData = xData; }
+    public void setYData(double[][] yData) { this.yData = yData; }
+    public void setZData(double[][] zData) { this.zData = zData; }
 
     public void setRstride(int rstride) { this.rstride = Math.max(1, rstride); }
     public void setCstride(int cstride) { this.cstride = Math.max(1, cstride); }

@@ -27,10 +27,10 @@ import java.awt.Color;
 public class Line2D extends Artist {
 
     /** The X coordinates of the data points. */
-    private final double[] xData;
+    private double[] xData;
 
     /** The Y coordinates of the data points. */
-    private final double[] yData;
+    private double[] yData;
 
     /** The color of the line. Default is Blue. */
     private Color color = Color.BLUE;
@@ -332,4 +332,7 @@ public class Line2D extends Artist {
 
     /** @param capStyle the cap style */
     public void setCapStyle(int capStyle) { this.capStyle = capStyle; }
+
+    public void setXData(double[] xData) { this.xData = xData; }
+    public void setYData(double[] yData) { this.yData = yData; }
 }

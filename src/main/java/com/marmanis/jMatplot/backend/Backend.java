@@ -90,12 +90,35 @@ public interface Backend {
     void clear();
 
     /**
-     * Draw an image.
+     * Draw an image, stretched to fill the current viewport (legacy behavior).
+     * Prefer {@link #drawImage(double[][], Colormap, Normalize, double, double, double, double)},
+     * which maps the image to an explicit data-coordinate extent so it honours
+     * the axes limits (zoom/pan) like every other artist.
+     *
      * @param data 2D array of data.
      * @param colormap Colormap to use.
      * @param normalize Normalization to use.
      */
     void drawImage(double[][] data, Colormap colormap, Normalize normalize);
+
+    /**
+     * Draw an image mapped onto a data-coordinate rectangle.
+     *
+     * <p>The image's four corners are placed at the given data coordinates and
+     * transformed to screen through the current data limits, so the image scales
+     * and pans with the axes (unlike the viewport-filling {@link #drawImage(double[][], Colormap, Normalize)}).
+     * Back-ends that do not override this fall back to the viewport-filling
+     * variant.
+     *
+     * @param data      2D data array (row 0 is drawn at the top edge {@code y1})
+     * @param colormap  colormap to use
+     * @param normalize normalization to use
+     * @param x0 left edge in data x, x1 right edge, y0 bottom edge in data y, y1 top edge
+     */
+    default void drawImage(double[][] data, Colormap colormap, Normalize normalize,
+                           double x0, double x1, double y0, double y1) {
+        drawImage(data, colormap, normalize);
+    }
 
     /**
      * Draw a line in absolute screen coordinates.

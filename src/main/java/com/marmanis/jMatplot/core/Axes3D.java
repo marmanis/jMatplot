@@ -834,6 +834,37 @@ public class Axes3D extends Axes {
         return surf;
     }
 
+    /**
+     * Add a 3-D triangulated mesh. {@code vertices} is {@code (V, 3)},
+     * {@code triangles} is {@code (T, 3)} of vertex indices. Depth-sorted
+     * with the same painter's algorithm used by {@link Surface3D}. Suitable
+     * for iso-surface visualisation, arbitrary triangle-soup input, or the
+     * output of a Marching-Cubes / Marching-Tetrahedra extraction.
+     */
+    public TriMesh3D plotTriMesh(double[][] vertices, int[][] triangles) {
+        TriMesh3D mesh = new TriMesh3D(vertices, triangles);
+        addArtist(mesh);
+        // Update axis limits from the vertex bounds.
+        if (vertices.length > 0) {
+            double xMin = Double.POSITIVE_INFINITY, xMax = Double.NEGATIVE_INFINITY;
+            double yMin = Double.POSITIVE_INFINITY, yMax = Double.NEGATIVE_INFINITY;
+            double zMin = Double.POSITIVE_INFINITY, zMax = Double.NEGATIVE_INFINITY;
+            for (double[] v : vertices) {
+                if (v[0] < xMin) xMin = v[0];
+                if (v[0] > xMax) xMax = v[0];
+                if (v[1] < yMin) yMin = v[1];
+                if (v[1] > yMax) yMax = v[1];
+                if (v[2] < zMin) zMin = v[2];
+                if (v[2] > zMax) zMax = v[2];
+            }
+            double[][] X = {{xMin, xMax}};
+            double[][] Y = {{yMin, yMax}};
+            double[][] Z = {{zMin, zMax}};
+            updateLimits3D(X, Y, Z);
+        }
+        return mesh;
+    }
+
     public Voxel3D voxels(boolean[][][] filled) {
         double[] x = new double[filled.length + 1];
         double[] y = new double[filled[0].length + 1];

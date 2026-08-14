@@ -946,9 +946,34 @@ public class Axes extends Artist {
      * @return the created {@link ImageArtist}
      */
     public ImageArtist imshow(double[][] data, Colormap colormap, Normalize normalize) {
+        return imshow(data, colormap, normalize,
+                new double[]{0, data[0].length, 0, data.length});
+    }
+
+    /**
+     * Display a 2-D array as an image mapped onto an explicit data-coordinate
+     * extent (matplotlib's {@code imshow(..., extent=[left, right, bottom, top])}).
+     * The axes are framed tightly to the extent so the image fills the data area
+     * and scales with zoom/pan through the same transform as every other artist.
+     *
+     * @param data      2-D data array (row 0 is drawn at the top edge, {@code top})
+     * @param colormap  colormap to apply
+     * @param normalize normalisation to apply
+     * @param extent    {@code [left, right, bottom, top]} in data coordinates
+     * @return the created {@link ImageArtist}
+     */
+    public ImageArtist imshow(double[][] data, Colormap colormap, Normalize normalize, double[] extent) {
+        if (extent == null || extent.length != 4) {
+            extent = new double[]{0, data[0].length, 0, data.length};
+        }
         ImageArtist img = new ImageArtist(data, colormap, normalize);
+        img.setExtent(extent[0], extent[1], extent[2], extent[3]);
         addArtist(img);
-        updateLimits(new double[]{0, data[0].length}, new double[]{0, data.length});
+        updateLimits(new double[]{extent[0], extent[1]}, new double[]{extent[2], extent[3]});
+        // Frame the axes to the image (matplotlib default) so the heatmap fills
+        // the data area exactly rather than leaving autoscale padding.
+        setXLim(extent[0], extent[1]);
+        setYLim(extent[2], extent[3]);
         return img;
     }
 
@@ -1746,6 +1771,20 @@ public class Axes extends Artist {
 
     public void setViewportScale(double s) {
         this.viewportScale = Math.max(0.1, Math.min(10.0, s));
+    }
+
+    /**
+     * Reset the interactive view: clear any manual axis limits set by panning,
+     * and restore the zoom scale factor and viewport scale to their defaults, so
+     * the axes auto-fit their data again. Does not change styling or data.
+     */
+    public void resetView() {
+        this.xLimMin = null;
+        this.xLimMax = null;
+        this.yLimMin = null;
+        this.yLimMax = null;
+        this.scaleFactor = 1.0;
+        this.viewportScale = 1.0;
     }
 
     public java.awt.geom.Rectangle2D getPosition() {

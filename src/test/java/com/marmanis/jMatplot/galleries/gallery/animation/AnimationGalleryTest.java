@@ -82,4 +82,30 @@ public class AnimationGalleryTest {
         assertNotNull(fig.getTitle());
     }
 
+    /** Verify WavePropagation creates a valid Figure. */
+    @Test
+    public void testWavePropagation() {
+        Figure fig = new com.marmanis.jMatplot.galleries.gallery.animation.WavePropagation().create();
+        assertNotNull(fig, "WavePropagation.create() should not return null");
+        assertFalse(fig.getAxes().isEmpty(), "WavePropagation should have at least one Axes");
+        assertNotNull(fig.getTitle());
+    }
+
+    /** Verify PondRipple3D creates a valid Figure. */
+    @Test
+    public void testPondRipple3D() {
+        Figure fig = new com.marmanis.jMatplot.galleries.gallery.animation.PondRipple3D().create();
+        assertNotNull(fig, "PondRipple3D.create() should not return null");
+        assertFalse(fig.getAxes().isEmpty(), "PondRipple3D should have at least one Axes");
+        assertNotNull(fig.getTitle());
+    }
+
+    /** Verify HelixAnimation3D creates a valid Figure. */
+    @Test
+    public void testHelixAnimation3D() {
+        Figure fig = new com.marmanis.jMatplot.galleries.gallery.animation.HelixAnimation3D().create();
+        assertNotNull(fig, "HelixAnimation3D.create() should not return null");
+        assertFalse(fig.getAxes().isEmpty(), "HelixAnimation3D should have at least one Axes");
+        assertNotNull(fig.getTitle());
+    }
 }

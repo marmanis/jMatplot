@@ -420,6 +420,38 @@ public class SwingBackend implements Backend {
         g2d.drawImage(img, (int)vx, (int)vy, (int)vw, (int)vh, null);
     }
 
+    /**
+     * Draw the image mapped onto the data-coordinate rectangle
+     * {@code [x0,x1] x [y0,y1]}, transforming its corners through the current
+     * data limits. This makes the heatmap scale and pan with the axes (and with
+     * a companion quiver), rather than always filling the viewport. Row 0 of the
+     * data is placed at the top edge {@code y1}, matching the legacy variant.
+     */
+    @Override
+    public void drawImage(double[][] data, Colormap colormap, Normalize normalize,
+                          double x0, double x1, double y0, double y1) {
+        int rows = data.length, cols = data[0].length;
+        BufferedImage img = new BufferedImage(cols, rows, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                img.setRGB(j, i, colormap.getColor(normalize.normalize(data[i][j])).getRGB());
+
+        double sxLeft = transformX(x0);
+        double sxRight = transformX(x1);
+        double dx = Math.min(sxLeft, sxRight);
+        double dw = Math.abs(sxRight - sxLeft);
+
+        // Row 0 sits at the top edge (y1); screen y grows downward.
+        double syTop = transformY(y1);
+        double syBottom = transformY(y0);
+        double dy = Math.min(syTop, syBottom);
+        double dh = Math.abs(syBottom - syTop);
+
+        if (dw < 1 || dh < 1) return; // fully zoomed/panned out of view
+        g2d.drawImage(img, (int) Math.round(dx), (int) Math.round(dy),
+                (int) Math.round(dw), (int) Math.round(dh), null);
+    }
+
     // ── Primitive drawing — absolute screen coordinates ───────────────────────
 
     /**

@@ -353,6 +353,18 @@ public class GalleryRenderer {
                 return streamplots();
             case "streamline_computation":
                 return streamlineComputation();
+            case "wave_propagation":
+                return wavePropagation();
+            case "sine_wave":
+                return sineWave();
+            case "simple_anim":
+                return simpleAnim();
+            case "animating_decay":
+                return animatingDecay();
+            case "pond_ripple_3d":
+                return pondRipple3D();
+            case "helix_animation_3d":
+                return helixAnimation3D();
             default:
                 return null;
         }
@@ -625,6 +637,30 @@ public class GalleryRenderer {
         return new StreamlineComputation().create();
     }
 
+    static Figure wavePropagation() {
+        return new com.marmanis.jMatplot.galleries.gallery.animation.WavePropagation().create();
+    }
+
+    static Figure sineWave() {
+        return new com.marmanis.jMatplot.galleries.gallery.animation.SineWave().create();
+    }
+
+    static Figure simpleAnim() {
+        return new com.marmanis.jMatplot.galleries.gallery.animation.SimpleAnim().create();
+    }
+
+    static Figure animatingDecay() {
+        return new com.marmanis.jMatplot.galleries.gallery.animation.AnimatingDecay().create();
+    }
+
+    static Figure pondRipple3D() {
+        return new com.marmanis.jMatplot.galleries.gallery.animation.PondRipple3D().create();
+    }
+
+    static Figure helixAnimation3D() {
+        return new com.marmanis.jMatplot.galleries.gallery.animation.HelixAnimation3D().create();
+    }
+
     // ─── slug list ───────────────────────────────────────────────────────────
 
     private static String[][] examples() {
@@ -649,6 +685,8 @@ public class GalleryRenderer {
                 {"step_vs_stairs"},
                 {"contour_demo"}, {"irregulardatagrid"}, {"contour_label_demo"},
                 {"quiver_simple_demo"}, {"quiver_demo"}, {"streamplots"}, {"streamline_computation"},
+                {"wave_propagation"}, {"sine_wave"}, {"simple_anim"}, {"animating_decay"},
+                {"pond_ripple_3d"}, {"helix_animation_3d"},
         };
     }
 }

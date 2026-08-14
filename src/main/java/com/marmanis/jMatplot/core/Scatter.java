@@ -31,8 +31,8 @@ import java.awt.Color;
  */
 public class Scatter extends Artist {
 
-    private final double[] xData;
-    private final double[] yData;
+    private double[] xData;
+    private double[] yData;
 
     // ── Uniform styling ───────────────────────────────────────────────────────
     /** Uniform fill colour (used when {@link #perColors} is {@code null}). */
@@ -189,4 +189,7 @@ public class Scatter extends Artist {
 
     /** @return global alpha value applied to per-point colours */
     public float getGlobalAlpha() { return globalAlpha; }
+
+    public void setXData(double[] xData) { this.xData = xData; }
+    public void setYData(double[] yData) { this.yData = yData; }
 }

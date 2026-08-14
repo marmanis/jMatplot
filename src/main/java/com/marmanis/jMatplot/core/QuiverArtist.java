@@ -8,7 +8,8 @@ import java.awt.Color;
  * Artist for displaying vector fields using quivers.
  */
 public class QuiverArtist extends Artist {
-    private final double[][] X, Y, U, V;
+    private final double[][] X, Y;
+    private double[][] U, V;
     private double[][] C;
     private Colormap colormap = Colormap.viridis();
     private Color singleColor = Color.BLACK;
@@ -33,6 +34,36 @@ public class QuiverArtist extends Artist {
     public void setColor(Color color) {
         this.singleColor = color;
         this.C = null; // override mapping
+    }
+
+    /** @return the arrow-base x grid (rows x cols). */
+    public double[][] getX() { return X; }
+
+    /** @return the arrow-base y grid (rows x cols). */
+    public double[][] getY() { return Y; }
+
+    /** @return the x-component grid of the vectors (rows x cols). */
+    public double[][] getU() { return U; }
+
+    /** @return the y-component grid of the vectors (rows x cols). */
+    public double[][] getV() { return V; }
+
+    /**
+     * Replace the vector components in place — the basis for animating a vector
+     * field: keep a reference to this artist and call {@code setUV} each frame,
+     * then repaint. Mirrors {@link ImageArtist#setData} for heatmaps.
+     *
+     * @param u new x-components (same shape as the grid)
+     * @param v new y-components
+     */
+    public void setUV(double[][] u, double[][] v) {
+        this.U = u;
+        this.V = v;
+    }
+
+    /** @param c new per-arrow scalar colour data (or {@code null} for a single colour). */
+    public void setC(double[][] c) {
+        this.C = c;
     }
 
     public void setColormap(Colormap colormap) {

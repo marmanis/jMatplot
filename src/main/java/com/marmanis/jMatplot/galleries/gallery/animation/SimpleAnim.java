@@ -2,49 +2,80 @@ package com.marmanis.jMatplot.galleries.gallery.animation;
 
 import com.marmanis.jMatplot.core.Axes;
 import com.marmanis.jMatplot.core.Figure;
-import com.marmanis.jMatplot.data.DataGenerator;
 import com.marmanis.jMatplot.galleries.GalleryExample;
 import com.marmanis.jMatplot.style.StyleSheet;
 
 /**
- * Basic animated line plot
- * <p>Animate a line plot.</p>
- * <p>Java equivalent of {@code galleries/gallery/animation/simple_anim.py}</p>
- *
- * @see com.marmanis.jMatplot.core.Axes
- * @see <a href="https://matplotlib.org/stable/gallery/animation/simple_anim.html">matplotlib: Basic animated line plot</a>
+ * Circle expansion and contraction animation
  */
-public class SimpleAnim implements GalleryExample {
+public class SimpleAnim implements GalleryExample, com.marmanis.jMatplot.core.Animatable {
 
-    /**
-     * Create and return the Figure for this example.
-     * @return the configured Figure ready to render
-     */
+    private com.marmanis.jMatplot.core.Line2D line;
+    private final int numPoints = 100;
+    private final double[] theta = new double[numPoints];
+
+    public SimpleAnim() {
+        for (int i = 0; i < numPoints; i++) {
+            theta[i] = i * 2.0 * Math.PI / (numPoints - 1);
+        }
+    }
+
     @Override
     public Figure create() {
         StyleSheet.use(StyleSheet.MPL_GALLERY);
 
-        // Make data
-        double[] x = DataGenerator.linspace(0, 10, 50);
-        double[] y = DataGenerator.apply(x, v -> Math.sin(v));
+        double R = 1.0;
+        double[] x = new double[numPoints];
+        double[] y = new double[numPoints];
+        for (int i = 0; i < numPoints; i++) {
+            x[i] = R * Math.cos(theta[i]);
+            y[i] = R * Math.sin(theta[i]);
+        }
 
-        // Plot
         Figure fig = new Figure();
+        fig.setAnimator(this);
         Axes ax = fig.addAxes();
-        ax.plot(x, y);
-        ax.setTitle("Basic animated line plot");
+        line = ax.plot(x, y);
+        line.setColor(java.awt.Color.BLUE);
+        line.setLineWidth(2.0f);
+
+        ax.setXLim(-2.0, 2.0);
+        ax.setYLim(-2.0, 2.0);
+        ax.setTitle("Expanding and Contracting Circle");
         ax.setXLabel("x");
         ax.setYLabel("y");
 
         return fig;
     }
 
-    /**
-     * Stand-alone entry point.
-     * @param args command-line arguments (unused)
-     */
     public static void main(String[] args) {
         Figure fig = new SimpleAnim().create();
         System.out.println("Figure: " + fig.getTitle() + " (" + fig.getAxes().size() + " axes)");
+    }
+
+    @Override
+    public int getFramesCount() {
+        return 100;
+    }
+
+    @Override
+    public int getFrameDelayMs() {
+        return 40;
+    }
+
+    @Override
+    public void updateFrame(int frameIndex, Figure fig) {
+        if (line != null) {
+            double t = frameIndex * 2.0 * Math.PI / getFramesCount();
+            double R = 1.0 + 0.6 * Math.sin(t);
+            double[] x = new double[numPoints];
+            double[] y = new double[numPoints];
+            for (int i = 0; i < numPoints; i++) {
+                x[i] = R * Math.cos(theta[i]);
+                y[i] = R * Math.sin(theta[i]);
+            }
+            line.setXData(x);
+            line.setYData(y);
+        }
     }
 }

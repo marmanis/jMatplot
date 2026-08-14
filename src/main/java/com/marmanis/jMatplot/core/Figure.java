@@ -360,4 +360,8 @@ public class Figure extends Artist {
 
     public double getWspace() { return wspace; }
     public void setWspace(double wspace) { this.wspace = wspace; }
+
+    private Animatable animator;
+    public Animatable getAnimator() { return animator; }
+    public void setAnimator(Animatable animator) { this.animator = animator; }
 }

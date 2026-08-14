@@ -31,6 +31,27 @@ mvn test
 
 ---
 
+## Interactive Explorer
+
+To run all 2D and 3D examples interactively with mouse-controlled rotation and scroll-controlled zooming, launch the Gallery Explorer:
+
+```bash
+# On Windows
+run-explorer.bat
+
+# On Linux/macOS
+chmod +x run-explorer.sh
+./run-explorer.sh
+
+# Or using Maven directly
+mvn compile exec:java -Dexec.mainClass=com.marmanis.jMatplot.examples.GalleryExplorer
+```
+
+- **Rotate**: Click and drag your mouse across any 3D plot to dynamically adjust azimuth and elevation angles.
+- **Zoom**: Scroll your mouse wheel up or down over a 3D plot to zoom in and out dynamically.
+
+---
+
 ## Quick start
 
 ```java
