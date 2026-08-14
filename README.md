@@ -44,7 +44,7 @@ chmod +x run-explorer.sh
 ./run-explorer.sh
 
 # Or using Maven directly
-mvn compile exec:java -Dexec.mainClass=com.marmanis.jMatplot.examples.GalleryExplorer
+mvn compile exec:java -Dexec.mainClass=examples.org.marmanis.jMatplot.GalleryExplorer
 ```
 
 - **Rotate**: Click and drag your mouse across any 3D plot to dynamically adjust azimuth and elevation angles.
@@ -55,19 +55,27 @@ mvn compile exec:java -Dexec.mainClass=com.marmanis.jMatplot.examples.GalleryExp
 ## Quick start
 
 ```java
-import com.marmanis.jMatplot.core.Figure;
-import com.marmanis.jMatplot.core.Axes;
+import core.org.marmanis.jMatplot.Figure;
+import core.org.marmanis.jMatplot.Axes;
 
 Figure fig = new Figure();
 Axes ax = fig.addAxes();
 
 double[] x = {1, 2, 3, 4};
 double[] y = {1, 4, 2, 3};
-ax.plot(x, y);
-ax.setTitle("My first plot");
+ax.
 
-fig.show();           // opens a Swing window
-fig.savefig("out.jpg"); // or save to disk
+plot(x, y);
+ax.
+
+setTitle("My first plot");
+
+fig.
+
+show();           // opens a Swing window
+fig.
+
+savefig("out.jpg"); // or save to disk
 ```
 
 See `QuickStartExamples.java` for additional worked examples (OO-style multi-line plot, styled lines, scatter, bar chart, subplots, and annotations).
@@ -219,7 +227,7 @@ The image dimensions default to 800 × 600 px. Pass an explicit size to the `Fig
 mvn test
 ```
 
-Test classes live under `src/test/java/com/marmanis/jMatplot/core/` and cover `Figure`, `Axes`, and rendering output.
+Test classes live under `src/test/java/org/marmanis/jMatplot/core/` and cover `Figure`, `Axes`, and rendering output.
 
 ---
 
