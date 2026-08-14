@@ -1,16 +1,14 @@
 package org.marmanis.jMatplot.backend;
 
-import java.awt.Color;
-import java.awt.GradientPaint;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+import org.marmanis.jMatplot.core.Colormap;
+import org.marmanis.jMatplot.core.Normalize;
+
+import java.awt.*;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
-import org.marmanis.jMatplot.core.Colormap;
-import org.marmanis.jMatplot.core.Normalize;
 
 /**
  * A backend that renders to a Java Swing {@link Graphics2D} object.

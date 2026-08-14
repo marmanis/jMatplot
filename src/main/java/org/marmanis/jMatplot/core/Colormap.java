@@ -1,6 +1,6 @@
 package org.marmanis.jMatplot.core;
 
-import java.awt.Color;
+import java.awt.*;
 
 /**
  * Maps normalized values [0, 1] to colors using either a two-stop gradient or

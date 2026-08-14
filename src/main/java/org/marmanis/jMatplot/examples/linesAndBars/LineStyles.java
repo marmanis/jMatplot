@@ -1,11 +1,11 @@
 package org.marmanis.jMatplot.examples.linesAndBars;
 
-import com.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Line2D;
 import org.marmanis.jMatplot.core.PlotPanel;
 import org.marmanis.jMatplot.data.GalleryData;
+
 import javax.swing.*;
 import java.awt.*;
 

@@ -1,7 +1,8 @@
 package org.marmanis.jMatplot.core;
 
 import org.marmanis.jMatplot.backend.Backend;
-import java.awt.Color;
+
+import java.awt.*;
 
 /**
  * A line artist that can carry both a connecting line and per-point markers.

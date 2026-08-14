@@ -1,7 +1,7 @@
 package org.marmanis.jMatplot.galleries;
 
-import com.marmanis.jMatplot.core.*;
-import com.marmanis.jMatplot.examples.threed.*;
+import org.marmanis.jMatplot.core.*;
+import org.marmanis.jMatplot.examples.threed.*;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Axes3D;
 import org.marmanis.jMatplot.core.Figure;

@@ -1,8 +1,8 @@
 package org.marmanis.jMatplot.galleries.gallery.images_contours_and_fields;
 
 import org.marmanis.jMatplot.core.Axes;
-import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Colormap;
+import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.LinearNorm;
 import org.marmanis.jMatplot.galleries.GalleryExample;
 import org.marmanis.jMatplot.style.StyleSheet;

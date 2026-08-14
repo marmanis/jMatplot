@@ -4,8 +4,7 @@ import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Line2D;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
+import java.awt.*;
 
 /**
  * jMatplot equivalent of the matplotlib "Joinstyle" gallery example.

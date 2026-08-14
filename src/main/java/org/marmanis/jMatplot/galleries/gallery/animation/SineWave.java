@@ -3,8 +3,8 @@ package org.marmanis.jMatplot.galleries.gallery.animation;
 import org.marmanis.jMatplot.core.Animatable;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
-import org.marmanis.jMatplot.data.DataGenerator;
 import org.marmanis.jMatplot.core.Line2D;
+import org.marmanis.jMatplot.data.DataGenerator;
 import org.marmanis.jMatplot.galleries.GalleryExample;
 import org.marmanis.jMatplot.style.StyleSheet;
 

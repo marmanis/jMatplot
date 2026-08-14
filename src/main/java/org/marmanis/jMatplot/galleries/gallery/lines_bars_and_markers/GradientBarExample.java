@@ -4,7 +4,7 @@ import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Bar;
 import org.marmanis.jMatplot.core.Figure;
 
-import java.awt.Color;
+import java.awt.*;
 
 /**
  * jMatplot equivalent of the matplotlib "Gradient Bar" gallery example.

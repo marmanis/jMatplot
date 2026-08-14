@@ -1,7 +1,8 @@
 package org.marmanis.jMatplot.core;
 
 import org.marmanis.jMatplot.backend.Backend;
-import java.awt.Color;
+
+import java.awt.*;
 
 /**
  * A bar-chart artist where each bar is filled with a vertical linear gradient

@@ -5,7 +5,7 @@ import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Scatter;
 import org.marmanis.jMatplot.data.DataGenerator;
 
-import java.awt.Color;
+import java.awt.*;
 
 /**
  * jMatplot equivalent of the "Example: Confidence bands" section of the

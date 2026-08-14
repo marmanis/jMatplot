@@ -1,6 +1,5 @@
 package org.marmanis.jMatplot.galleries.gallery.animation;
 
-import com.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.core.Animatable;
 import org.marmanis.jMatplot.core.Axes3D;
 import org.marmanis.jMatplot.core.Figure;

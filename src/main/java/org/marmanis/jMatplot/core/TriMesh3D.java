@@ -2,7 +2,7 @@ package org.marmanis.jMatplot.core;
 
 import org.marmanis.jMatplot.backend.Backend;
 
-import java.awt.Color;
+import java.awt.*;
 import java.awt.geom.Path2D;
 import java.util.List;
 

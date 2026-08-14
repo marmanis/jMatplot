@@ -4,7 +4,7 @@ import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.FilledPolygon;
 
-import java.awt.Color;
+import java.awt.*;
 
 /**
  * jMatplot equivalent of the matplotlib "Filled polygon" gallery example.

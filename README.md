@@ -84,7 +84,7 @@ See `QuickStartExamples.java` for additional worked examples (OO-style multi-lin
 
 ## Package overview
 
-### `com.marmanis.jMatplot.core`
+### `org.marmanis.jMatplot.core`
 
 The library's public API.
 
@@ -129,11 +129,11 @@ Used to map data values to the `[0, 1]` colour range for colormapped artists.
 
 `Colormap` holds named colormaps and resolves a normalised `[0, 1]` value to an `awt.Color`. Built-in maps include the standard matplotlib defaults (viridis, plasma, jet, etc.).
 
-### `com.marmanis.jMatplot.backend`
+### `org.marmanis.jMatplot.backend`
 
 Rendering abstraction layer. `Backend` defines the drawing primitives (`drawLine`, `drawPolygon`, `fillPolygon`, `drawText`, …). `SwingBackend` implements them on a Java 2D `Graphics2D` context, enabling both on-screen display and off-screen image export.
 
-### `com.marmanis.jMatplot.style`
+### `org.marmanis.jMatplot.style`
 
 `StyleSheet` manages named plot styles, analogous to `matplotlib.style`. A style can override line colors, line widths, background color, font sizes, and other visual defaults.
 

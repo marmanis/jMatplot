@@ -1,7 +1,7 @@
 package org.marmanis.jMatplot.galleries;
 
-import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Axes;
+import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.data.DataGenerator;
 import org.marmanis.jMatplot.style.StyleSheet;
 

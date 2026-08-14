@@ -18,7 +18,7 @@ echo "[2/2] Rendering gallery images with jMatplot..."
 mvn exec:java -q
 
 echo "[3/3] Rendering 3D gallery images with jMatplot..."
-mvn exec:java -Dexec.mainClass=com.marmanis.jMatplot.galleries.Gallery3DRenderer -q
+mvn exec:java -Dexec.mainClass=org.marmanis.jMatplot.galleries.Gallery3DRenderer -q
 
 echo ""
 echo "Done! Open HTML-gallery/index.html in your browser."

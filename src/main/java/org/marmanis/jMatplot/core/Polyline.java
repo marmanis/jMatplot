@@ -3,7 +3,7 @@ package org.marmanis.jMatplot.core;
 import org.marmanis.jMatplot.backend.Backend;
 import org.marmanis.jMatplot.backend.SwingBackend;
 
-import java.awt.Color;
+import java.awt.*;
 
 /**
  * A polyline artist that draws a multi-segment path with a consistent stroke

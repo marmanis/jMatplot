@@ -1,7 +1,8 @@
 package org.marmanis.jMatplot.core;
 
 import org.marmanis.jMatplot.backend.Backend;
-import java.awt.Color;
+
+import java.awt.*;
 
 /**
  * A line artist that additionally draws short perpendicular tick marks

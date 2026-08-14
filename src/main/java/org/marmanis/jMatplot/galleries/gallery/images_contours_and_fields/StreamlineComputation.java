@@ -1,6 +1,5 @@
 package org.marmanis.jMatplot.galleries.gallery.images_contours_and_fields;
 
-import com.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Line2D;
@@ -8,7 +7,8 @@ import org.marmanis.jMatplot.core.StreamplotArtist;
 import org.marmanis.jMatplot.data.DataGenerator;
 import org.marmanis.jMatplot.galleries.GalleryExample;
 import org.marmanis.jMatplot.style.StyleSheet;
-import java.awt.Color;
+
+import java.awt.*;
 
 /**
  * Streamline Computation

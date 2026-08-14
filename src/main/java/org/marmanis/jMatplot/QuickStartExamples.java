@@ -1,11 +1,10 @@
 package org.marmanis.jMatplot;
 
-import com.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Line2D;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.Random;
 
 /**

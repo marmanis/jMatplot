@@ -1,11 +1,11 @@
 package org.marmanis.jMatplot.galleries.gallery.animation;
 
-import com.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.data.DataGenerator;
 import org.marmanis.jMatplot.galleries.GalleryExample;
 import org.marmanis.jMatplot.style.StyleSheet;
-import java.awt.Color;
+
+import java.awt.*;
 
 /**
  * Animated Wave Propagation

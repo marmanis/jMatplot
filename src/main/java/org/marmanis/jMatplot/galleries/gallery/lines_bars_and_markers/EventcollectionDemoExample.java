@@ -3,8 +3,10 @@ package org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.data.DataGenerator;
-import java.awt.Color;
+
+import java.awt.*;
 import java.util.Arrays;
+
 /**
  * jMatplot equivalent of the matplotlib "Eventcollection Demo" gallery example.
  *

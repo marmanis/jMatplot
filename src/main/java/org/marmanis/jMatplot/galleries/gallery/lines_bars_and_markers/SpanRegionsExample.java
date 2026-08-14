@@ -4,7 +4,9 @@ import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.FillBetween;
 import org.marmanis.jMatplot.data.DataGenerator;
-import java.awt.Color;
+
+import java.awt.*;
+
 /**
  * jMatplot equivalent of the matplotlib "Span Regions" gallery example.
  *

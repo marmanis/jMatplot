@@ -2,7 +2,8 @@ package org.marmanis.jMatplot.core;
 
 import org.marmanis.jMatplot.backend.Backend;
 import org.marmanis.jMatplot.backend.SwingBackend;
-import java.awt.Color;
+
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 

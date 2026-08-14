@@ -4,7 +4,7 @@ import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Scatter;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.Random;
 
 /**

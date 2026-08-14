@@ -1,13 +1,13 @@
 package org.marmanis.jMatplot.galleries.gallery.images_contours_and_fields;
 
-import com.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Colormap;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.TriContourArtist;
 import org.marmanis.jMatplot.galleries.GalleryExample;
 import org.marmanis.jMatplot.style.StyleSheet;
-import java.awt.Color;
+
+import java.awt.*;
 
 /**
  * Irregular Data Grid Demo

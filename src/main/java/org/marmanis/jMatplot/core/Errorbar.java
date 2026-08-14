@@ -1,7 +1,8 @@
 package org.marmanis.jMatplot.core;
 
 import org.marmanis.jMatplot.backend.Backend;
-import java.awt.Color;
+
+import java.awt.*;
 
 /**
  * An artist that draws data points with vertical error bars and optional caps.

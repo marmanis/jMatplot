@@ -1,10 +1,10 @@
 package org.marmanis.jMatplot.examples;
 
+import org.marmanis.jMatplot.core.*;
+import org.marmanis.jMatplot.examples.piepolarcharts.*;
+import org.marmanis.jMatplot.examples.threed.*;
+import org.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.*;
 import org.marmanis.jMatplot.backend.SwingBackend;
-import com.marmanis.jMatplot.core.*;
-import com.marmanis.jMatplot.examples.threed.*;
-import com.marmanis.jMatplot.examples.piepolarcharts.*;
-import com.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.*;
 import org.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.galleries.gallery.animation.*;
 import org.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.*;
@@ -19,8 +19,8 @@ import java.awt.*;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Properties;
 

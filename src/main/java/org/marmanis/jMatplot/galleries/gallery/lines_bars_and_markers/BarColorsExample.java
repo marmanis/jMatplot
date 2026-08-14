@@ -3,7 +3,9 @@ package org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Bar;
 import org.marmanis.jMatplot.core.Figure;
-import java.awt.Color;
+
+import java.awt.*;
+
 /**
  * jMatplot equivalent of the matplotlib "Bar Colors" gallery example.
  *

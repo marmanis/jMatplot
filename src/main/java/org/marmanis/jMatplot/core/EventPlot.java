@@ -2,8 +2,7 @@ package org.marmanis.jMatplot.core;
 
 import org.marmanis.jMatplot.backend.Backend;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
+import java.awt.*;
 
 /**
  * An artist that draws a collection of parallel "event" tick marks — the

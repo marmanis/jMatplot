@@ -1,10 +1,11 @@
 package org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers;
 
 import org.marmanis.jMatplot.core.Axes;
-import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.Errorbar;
+import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.data.DataGenerator;
-import java.awt.Color;
+
+import java.awt.*;
 
 /**
  * jMatplot equivalent of the matplotlib example showing how standard log scales

@@ -1,6 +1,6 @@
 package org.marmanis.jMatplot;
 
-import com.marmanis.jMatplot.core.*;
+import org.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.backend.Backend;
 import org.junit.jupiter.api.Test;
 import org.marmanis.jMatplot.core.Axes;

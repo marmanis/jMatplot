@@ -1,21 +1,10 @@
 package org.marmanis.jMatplot.galleries;
 
-import com.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.core.Axes;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.PolarAxes;
 import org.marmanis.jMatplot.galleries.gallery.animation.*;
 import org.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.*;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.JoinstyleExample;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.LinestylesExample;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.LinesWithTicksDemoExample;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.MarkeveryLinearExample;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.MarkeveryLogExample;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.MarkeveryZoomedExample;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.MarkeveryPolarExample;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.MarkerExamplesExample;
-import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.SpectrumDemoExample;
-import com.marmanis.jMatplot.galleries.gallery.images_contours_and_fields.*;
 import org.marmanis.jMatplot.galleries.gallery.lines_bars_and_markers.*;
 
 import java.awt.*;

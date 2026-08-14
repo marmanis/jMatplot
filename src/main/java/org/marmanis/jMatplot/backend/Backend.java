@@ -1,10 +1,11 @@
 package org.marmanis.jMatplot.backend;
 
-import java.awt.Color;
-import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
 import org.marmanis.jMatplot.core.Colormap;
 import org.marmanis.jMatplot.core.Normalize;
+
+import java.awt.*;
+import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 
 /**
  * The Backend interface abstracts the rendering logic, allowing jMatplot

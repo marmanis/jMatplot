@@ -2,15 +2,14 @@ package org.marmanis.jMatplot.core;
 
 import org.marmanis.jMatplot.backend.Backend;
 import org.marmanis.jMatplot.backend.SwingBackend;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+
+import javax.imageio.ImageIO;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * The Figure is the top-level container for all plot elements.

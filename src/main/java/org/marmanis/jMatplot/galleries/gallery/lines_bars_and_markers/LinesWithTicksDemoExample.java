@@ -5,7 +5,7 @@ import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.TickedLine;
 import org.marmanis.jMatplot.data.DataGenerator;
 
-import java.awt.Color;
+import java.awt.*;
 
 /**
  * jMatplot equivalent of the matplotlib "Lines with Ticks Demo" gallery example.

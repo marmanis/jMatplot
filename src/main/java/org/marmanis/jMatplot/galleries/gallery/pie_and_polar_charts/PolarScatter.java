@@ -1,11 +1,11 @@
 package org.marmanis.jMatplot.galleries.gallery.pie_and_polar_charts;
 
-import com.marmanis.jMatplot.core.*;
 import org.marmanis.jMatplot.core.Figure;
 import org.marmanis.jMatplot.core.PolarAxes;
 import org.marmanis.jMatplot.galleries.GalleryExample;
 import org.marmanis.jMatplot.style.StyleSheet;
-import java.awt.Color;
+
+import java.awt.*;
 import java.util.Random;
 
 public class PolarScatter implements GalleryExample {
