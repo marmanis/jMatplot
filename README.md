@@ -44,7 +44,7 @@ chmod +x run-explorer.sh
 ./run-explorer.sh
 
 # Or using Maven directly
-mvn compile exec:java -Dexec.mainClass=examples.org.marmanis.jMatplot.GalleryExplorer
+mvn compile exec:java -Dexec.mainClass=com.marmanis.jMatplot.examples.GalleryExplorer
 ```
 
 - **Rotate**: Click and drag your mouse across any 3D plot to dynamically adjust azimuth and elevation angles.
@@ -55,27 +55,19 @@ mvn compile exec:java -Dexec.mainClass=examples.org.marmanis.jMatplot.GalleryExp
 ## Quick start
 
 ```java
-import core.org.marmanis.jMatplot.Figure;
-import core.org.marmanis.jMatplot.Axes;
+import com.marmanis.jMatplot.core.Figure;
+import com.marmanis.jMatplot.core.Axes;
 
 Figure fig = new Figure();
 Axes ax = fig.addAxes();
 
 double[] x = {1, 2, 3, 4};
 double[] y = {1, 4, 2, 3};
-ax.
+ax.plot(x, y);
+ax.setTitle("My first plot");
 
-plot(x, y);
-ax.
-
-setTitle("My first plot");
-
-fig.
-
-show();           // opens a Swing window
-fig.
-
-savefig("out.jpg"); // or save to disk
+fig.show();           // opens a Swing window
+fig.savefig("out.jpg"); // or save to disk
 ```
 
 See `QuickStartExamples.java` for additional worked examples (OO-style multi-line plot, styled lines, scatter, bar chart, subplots, and annotations).
@@ -84,7 +76,7 @@ See `QuickStartExamples.java` for additional worked examples (OO-style multi-lin
 
 ## Package overview
 
-### `org.marmanis.jMatplot.core`
+### `com.marmanis.jMatplot.core`
 
 The library's public API.
 
@@ -129,11 +121,11 @@ Used to map data values to the `[0, 1]` colour range for colormapped artists.
 
 `Colormap` holds named colormaps and resolves a normalised `[0, 1]` value to an `awt.Color`. Built-in maps include the standard matplotlib defaults (viridis, plasma, jet, etc.).
 
-### `org.marmanis.jMatplot.backend`
+### `com.marmanis.jMatplot.backend`
 
 Rendering abstraction layer. `Backend` defines the drawing primitives (`drawLine`, `drawPolygon`, `fillPolygon`, `drawText`, …). `SwingBackend` implements them on a Java 2D `Graphics2D` context, enabling both on-screen display and off-screen image export.
 
-### `org.marmanis.jMatplot.style`
+### `com.marmanis.jMatplot.style`
 
 `StyleSheet` manages named plot styles, analogous to `matplotlib.style`. A style can override line colors, line widths, background color, font sizes, and other visual defaults.
 
@@ -227,7 +219,7 @@ The image dimensions default to 800 × 600 px. Pass an explicit size to the `Fig
 mvn test
 ```
 
-Test classes live under `src/test/java/org/marmanis/jMatplot/core/` and cover `Figure`, `Axes`, and rendering output.
+Test classes live under `src/test/java/com/marmanis/jMatplot/core/` and cover `Figure`, `Axes`, and rendering output.
 
 ---
 
@@ -253,4 +245,4 @@ jMatplot/
 
 ## License
 
-Apache License 2.0
+See `LICENSE` file (if present) for terms.

@@ -28,7 +28,7 @@ if %ERRORLEVEL% neq 0 (
 )
 
 echo [3/3] Rendering 3D gallery images with jMatplot...
-call mvn exec:java -Dexec.mainClass=org.marmanis.jMatplot.galleries.Gallery3DRenderer -q
+call mvn exec:java -Dexec.mainClass=com.marmanis.jMatplot.galleries.Gallery3DRenderer -q
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Gallery3DRenderer failed. Check the output above for details.
     pause

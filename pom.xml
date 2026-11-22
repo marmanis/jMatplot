@@ -4,10 +4,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>org.marmanis</groupId>
+    <groupId>com.marmanis</groupId>
     <artifactId>jMatplot</artifactId>
-    <version>1.0.1</version>
-
+    <version>1.0-SNAPSHOT</version>
     <name>jMatplot</name>
     <description>A Java/Swing port of the matplotlib plotting library</description>
     <url>https://github.com/marmanis/jMatplot</url>
@@ -29,18 +28,12 @@
         </developer>
     </developers>
 
-    <scm>
-        <connection>scm:git:git://github.com/marmanis/jMatplot.git</connection>
-        <developerConnection>scm:git:ssh://github.com:marmanis/jMatplot.git</developerConnection>
-        <url>https://github.com/marmanis/jMatplot/tree/main</url>
-    </scm>
-
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.10.0</junit.version>
-        <exec.mainClass>org.marmanis.jMatplot.galleries.GalleryRenderer</exec.mainClass>
+        <exec.mainClass>com.marmanis.jMatplot.galleries.GalleryRenderer</exec.mainClass>
     </properties>
 
     <dependencies>
@@ -80,15 +73,6 @@
                 <version>3.13.0</version>
             </plugin>
             <plugin>
-                <groupId>org.sonatype.central</groupId>
-                <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>0.9.0</version>
-                <extensions>true</extensions>
-                <configuration>
-                    <publishingServerId>central</publishingServerId>
-                </configuration>
-            </plugin>
-            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.1.2</version>
@@ -103,7 +87,6 @@
                 <configuration>
                     <show>private</show>
                     <nohelp>true</nohelp>
-                    <doclint>none</doclint>
                 </configuration>
             </plugin>
             <!-- exec:java used by generate-gallery.bat / generate-gallery.sh -->
@@ -118,60 +101,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <profile>
-            <id>release</id>
-            <build>
-                <plugins>
-                    <!-- Source Plugin -->
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-source-plugin</artifactId>
-                        <version>3.3.1</version>
-                        <executions>
-                            <execution>
-                                <id>attach-sources</id>
-                                <goals>
-                                    <goal>jar-no-fork</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <!-- Javadoc Plugin -->
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-javadoc-plugin</artifactId>
-                        <version>3.11.2</version>
-                        <configuration>
-                            <doclint>none</doclint>
-                        </configuration>
-                        <executions>
-                            <execution>
-                                <id>attach-javadocs</id>
-                                <goals>
-                                    <goal>jar</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <!-- GPG Signed Components -->
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-gpg-plugin</artifactId>
-                        <version>3.2.7</version>
-                        <executions>
-                            <execution>
-                                <id>sign-artifacts</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>sign</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
 </project>
